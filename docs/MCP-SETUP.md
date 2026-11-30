@@ -1,0 +1,58 @@
+# MCP server setup
+
+Two MCP servers are wired into this workspace for both Claude and Codex:
+
+| Server | What it is for | Rule |
+|---|---|---|
+| `cpu-perf` | Source retrieval and evidence checks | [PERFORMANCE-MCP.md](PERFORMANCE-MCP.md) |
+| `topdown` | Collect, store, query and compare TMA runs with topdown-profiler | [TMA-REPORTING.md](TMA-REPORTING.md) |
+
+Both agents start them through one launcher, `scripts/mcp-serve.sh`, at pinned versions:
+
+- Claude reads `.mcp.json` and asks once to approve the project servers.
+- Codex reads `.codex/config.toml` after the project is trusted.
+
+The only prerequisite is [uv](https://docs.astral.sh/uv/). The first start downloads the
+packages; later starts use uv's cache.
+
+```bash
+scripts/mcp-serve.sh check    # resolved versions and storage, without secrets
+```
+
+## Where topdown stores runs
+
+By default, runs go to a local SQLite file (`~/.topdown/data.db`). Nothing leaves the machine.
+
+To write to a shared PostgreSQL database instead, set:
+
+```bash
+TOPDOWN_BACKEND=postgresql
+TOPDOWN_DSN=postgresql://USER:PASSWORD@HOST:5432/DBNAME
+```
+
+Put them in the environment, or in a private file outside the repository
+(`~/.config/perf-agent-workspace/mcp.env`, `KEY=VALUE` lines, mode 0600). The environment wins
+over the file. `PERF_WORKSPACE_ENV` points at a different file.
+
+- The first connection creates the `runs` and `samples` tables, so the database user needs the
+  right to create tables until they exist.
+- A shared database is a convenience for comparing runs. The files committed under
+  `experiments/` stay the record.
+
+## Rules
+
+- Endpoints, credentials, private addresses and host names never go into this public
+  repository, an experiment report or a log.
+- `collect_topdown` profiles a process on the machine where the server runs. Run it on the
+  benchmark host, after the timed runs, never during them.
+- TMA needs hardware counters. Most cloud VMs and containers do not expose them; see the
+  [topdown-profiler prerequisites](https://github.com/redis-performance/topdown-profiler#prerequisites).
+- If a server does not start, record the exact failure in the experiment record, as
+  PERFORMANCE-MCP.md requires. Do not skip it silently.
+
+## Versions
+
+`scripts/mcp-serve.sh` pins `topdown-profiler` 0.3.1 and `cpu-perf` 0.1.1 (checked on
+30 November 2026). `TOPDOWN_VERSION` and `CPU_PERF_VERSION` override them for a single run.
+The launcher also caps the `mcp` SDK below 2 and names the PostgreSQL driver, because
+topdown-profiler 0.3.1 as published needs both.
