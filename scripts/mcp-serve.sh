@@ -5,6 +5,7 @@
 #
 #   scripts/mcp-serve.sh cpu-perf   CPU Performance Engineering library (docs/PERFORMANCE-MCP.md)
 #   scripts/mcp-serve.sh topdown    topdown-profiler: collect, store and query TMA runs
+#   scripts/mcp-serve.sh pyroscope read-only queries over pushed sampling profiles (docs/PYROSCOPE.md)
 #   scripts/mcp-serve.sh check      print the resolved configuration, without secrets
 #
 # Storage for topdown is a local SQLite file unless TOPDOWN_BACKEND=postgresql and TOPDOWN_DSN
@@ -64,6 +65,9 @@ case "${1:-}" in
     args="$(topdown_args)"
     mapfile -t uvx_args <<<"$args"
     exec uvx --quiet "${uvx_args[@]}" topdown mcp-serve ;;
+  pyroscope)
+    cd "$(dirname "$0")/.."
+    exec uv run --quiet --no-project --with "$MCP_SDK" python scripts/pyroscope_mcp.py ;;
   check)
     topdown_args >/dev/null
     echo "cpu-perf: cpu-perf==$CPU_PERF_VERSION"
@@ -74,7 +78,12 @@ case "${1:-}" in
     else
       echo "db path:  ${TOPDOWN_DB_PATH:-$HOME/.topdown/data.db}"
     fi
+    if [[ -n "${PYROSCOPE_URL:-}${PYROSCOPE_SSM_TARGET:-}" ]]; then
+      echo "pyroscope: configured"
+    else
+      echo "pyroscope: not configured"
+    fi
     if [[ -f "$ENV_FILE" ]]; then echo "env file: $ENV_FILE"; else echo "env file: none"; fi
     ;;
-  *) die "usage: $0 cpu-perf|topdown|check" ;;
+  *) die "usage: $0 cpu-perf|topdown|pyroscope|check" ;;
 esac

@@ -12,3 +12,7 @@ approaches/profile-results/*.data
 .vscode/
 *.swp
 *.data
+
+# Python bytecode
+__pycache__/
+*.pyc

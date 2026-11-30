@@ -3,12 +3,26 @@
     "cpu-perf": {
       "type": "stdio",
       "command": "bash",
-      "args": ["scripts/mcp-serve.sh", "cpu-perf"]
+      "args": [
+        "scripts/mcp-serve.sh",
+        "cpu-perf"
+      ]
     },
     "topdown": {
       "type": "stdio",
       "command": "bash",
-      "args": ["scripts/mcp-serve.sh", "topdown"]
+      "args": [
+        "scripts/mcp-serve.sh",
+        "topdown"
+      ]
+    },
+    "pyroscope": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "scripts/mcp-serve.sh",
+        "pyroscope"
+      ]
     }
   }
 }

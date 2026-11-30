@@ -1,11 +1,12 @@
 # MCP server setup
 
-Two MCP servers are wired into this workspace for both Claude and Codex:
+Three MCP servers are wired into this workspace for both Claude and Codex:
 
 | Server | What it is for | Rule |
 |---|---|---|
 | `cpu-perf` | Source retrieval and evidence checks | [PERFORMANCE-MCP.md](PERFORMANCE-MCP.md) |
 | `topdown` | Collect, store, query and compare TMA runs with topdown-profiler | [TMA-REPORTING.md](TMA-REPORTING.md) |
+| `pyroscope` | Read-only queries over pushed sampling profiles | [PYROSCOPE.md](PYROSCOPE.md) |
 
 Both agents start them through one launcher, `scripts/mcp-serve.sh`, at pinned versions:
 
