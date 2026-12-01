@@ -18,12 +18,10 @@
 # stdout is the MCP channel: nothing else may write to it.
 set -euo pipefail
 
-TOPDOWN_VERSION="${TOPDOWN_VERSION:-0.3.1}"
+TOPDOWN_VERSION="${TOPDOWN_VERSION:-0.3.2}"
 CPU_PERF_VERSION="${CPU_PERF_VERSION:-0.1.1}"
-# topdown-profiler 0.3.1 on PyPI imports FastMCP from its mcp 1.x location and does not cap mcp.
+# For scripts/pyroscope_mcp.py, which imports FastMCP from its mcp 1.x location.
 MCP_SDK='mcp[cli]>=1.24,<2'
-# Its "postgresql" extra does not install the driver on 0.3.1, so the driver is named here.
-PG_DRIVER='psycopg[binary]>=3.2,<4'
 ENV_FILE="${PERF_WORKSPACE_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/perf-agent-workspace/mcp.env}"
 
 die() { echo "mcp-serve: $*" >&2; exit "${2:-2}"; }
@@ -45,13 +43,12 @@ load_env_file() {
 
 # Prints the uvx arguments for the chosen backend, one per line.
 topdown_args() {
-  echo --from; echo "topdown-profiler==$TOPDOWN_VERSION"
-  echo --with; echo "$MCP_SDK"
+  echo --from
   case "${TOPDOWN_BACKEND:-sqlite}" in
-    sqlite) ;;
+    sqlite) echo "topdown-profiler==$TOPDOWN_VERSION" ;;
     postgresql)
       [[ -n "${TOPDOWN_DSN:-}" ]] || die "TOPDOWN_BACKEND=postgresql needs TOPDOWN_DSN"
-      echo --with; echo "$PG_DRIVER" ;;
+      echo "topdown-profiler[postgresql]==$TOPDOWN_VERSION" ;;
     *) die "TOPDOWN_BACKEND must be sqlite or postgresql" ;;
   esac
 }

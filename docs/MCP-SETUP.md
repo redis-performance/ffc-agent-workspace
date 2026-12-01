@@ -53,7 +53,6 @@ over the file. `PERF_WORKSPACE_ENV` points at a different file.
 
 ## Versions
 
-`scripts/mcp-serve.sh` pins `topdown-profiler` 0.3.1 and `cpu-perf` 0.1.1 (checked on
-30 November 2026). `TOPDOWN_VERSION` and `CPU_PERF_VERSION` override them for a single run.
-The launcher also caps the `mcp` SDK below 2 and names the PostgreSQL driver, because
-topdown-profiler 0.3.1 as published needs both.
+`scripts/mcp-serve.sh` pins `topdown-profiler` 0.3.2 and `cpu-perf` 0.1.1 (checked on
+1 December 2026). `TOPDOWN_VERSION` and `CPU_PERF_VERSION` override them for a single run.
+Use topdown-profiler 0.3.2 or later: 0.3.1 as published does not start.
