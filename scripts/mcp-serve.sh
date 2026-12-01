@@ -28,7 +28,7 @@ ENV_FILE="${PERF_WORKSPACE_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/perf-agent-wor
 die() { echo "mcp-serve: $1" >&2; exit "${2:-2}"; }
 
 # Exports the keys of the private file that match the given prefix pattern and are not already
-# set in the environment. Values are taken literally, minus surrounding blanks and one pair of quotes.
+# set in the environment. Values are taken literally, minus trailing blanks and one pair of quotes.
 load_env_file() {
   local want="$1"
   [[ -f "$ENV_FILE" ]] || return 0

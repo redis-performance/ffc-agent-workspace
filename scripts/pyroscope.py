@@ -10,6 +10,7 @@
     scripts/pyroscope.py top  'experiment=EXP-012,variant=baseline'
     scripts/pyroscope.py diff 'experiment=EXP-012,variant=baseline' 'experiment=EXP-012,variant=candidate'
     scripts/pyroscope.py top-file profile.folded                    # no server needed
+    scripts/pyroscope.py diff-file a.folded b.folded                # no server needed
 
 The server is never named in this repository. Settings come from the environment, then from the
 private file that scripts/mcp-serve.sh also reads (KEY=VALUE lines, mode 0600):
@@ -168,10 +169,18 @@ def server():
         log.close()
 
 
-def request(base, path, body=None, data=None, params=None, retries=4):
-    url = base + path + ('?' + urllib.parse.urlencode(params) if params else '')
-    headers = {}
-    headers['X-Scope-OrgID'] = tenant()
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect would carry the credentials and the tenant to a host that was not configured."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+OPENER = urllib.request.build_opener(NoRedirect)
+
+
+def auth_headers(base):
+    headers = {'X-Scope-OrgID': tenant()}
     if setting('PYROSCOPE_USER'):
         u = urllib.parse.urlsplit(base)
         if u.scheme != 'https' and u.hostname not in ('127.0.0.1', 'localhost', '::1'):
@@ -179,13 +188,19 @@ def request(base, path, body=None, data=None, params=None, retries=4):
                                'host that is not this machine: use an https URL')
         token = '%s:%s' % (setting('PYROSCOPE_USER'), setting('PYROSCOPE_PASSWORD'))
         headers['Authorization'] = 'Basic ' + base64.b64encode(token.encode()).decode()
+    return headers
+
+
+def request(base, path, body=None, data=None, params=None, retries=4):
+    url = base + path + ('?' + urllib.parse.urlencode(params) if params else '')
+    headers = auth_headers(base)
     if body is not None:
         data = json.dumps(body).encode()
         headers['Content-Type'] = 'application/json'
     for attempt in range(retries + 1):
         req = urllib.request.Request(url, data=data, headers=headers, method='POST')
         try:
-            with urllib.request.urlopen(req, timeout=120) as r:
+            with OPENER.open(req, timeout=120) as r:
                 raw = r.read()
                 return json.loads(raw) if raw.strip().startswith(b'{') else raw.decode(errors='replace')
         except urllib.error.HTTPError as e:
@@ -205,13 +220,16 @@ def request(base, path, body=None, data=None, params=None, retries=4):
 
 def check_ready(base):
     """Refuse to push to a server that says it is not ready: it can answer 200 and still drop the data."""
+    req = urllib.request.Request(base + '/ready', headers=auth_headers(base))
     try:
-        with urllib.request.urlopen(base + '/ready', timeout=15) as r:
+        with OPENER.open(req, timeout=15) as r:
             body = r.read().decode(errors='replace').strip()
     except urllib.error.HTTPError as e:
         if e.code == 503:
             raise RuntimeError('the Pyroscope server is not ready yet: %s'
                                % e.read().decode(errors='replace').strip()[:200]) from None
+        if e.code in (401, 403):
+            raise RuntimeError('the Pyroscope server refused the credentials (HTTP %d)' % e.code) from None
         return  # the endpoint is not exposed on this path: readiness unknown
     except OSError:
         return
@@ -283,6 +301,8 @@ def fold_perf_script(lines):
         head = HEADER.match(line)
         if head or not line[0].isspace():
             flush()
+            if not head:   # no time field (a custom `perf script -F`): comm is what precedes the pid
+                head = re.match(r'^(.*?)\s+\d+(?:/\d+)?\s', line)
             comm = head.group(1).strip() if head else 'unknown'
             # Flat captures (no call graph) carry the symbol on the header line.
             flat = re.match(r'^.*:\s+[0-9a-f]+\s+(.+?)\s+' + DSO + r'\s*$', line)
