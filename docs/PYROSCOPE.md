@@ -24,7 +24,8 @@ environment, or from the private file `scripts/mcp-serve.sh` also reads
 | `PYROSCOPE_TENANT` | Tenant. Defaults to this workspace's own tenant, so workspaces never mix |
 | `PYROSCOPE_SERVICE` | Service name of the series. Defaults to this workspace's own |
 
-Without these, nothing is sent anywhere: the MCP tools and the script report "not configured",
+The server is optional. Without access, skip the push and record "not pushed" with the reason
+([PARTICIPANTS.md](PARTICIPANTS.md)). Without these settings, nothing is sent anywhere: the MCP tools and the script report "not configured",
 and `top-file` / `diff-file` still work on local folded files.
 
 ```bash
@@ -34,7 +35,7 @@ scripts/pyroscope.py status      # configured? reachable? which labels exist
 ## Capture
 
 After the timed runs, never during them. Capture from the same binaries that were timed, pinned
-to a core:
+to a core. `perf` needs counter access (`sudo sysctl kernel.perf_event_paranoid=1` or lower):
 
 ```bash
 perf record -e cycles:u -F 999 --call-graph dwarf,16384 -o run.data -- taskset -c <cpu> <binary> <args>
