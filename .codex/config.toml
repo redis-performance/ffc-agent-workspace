@@ -1,0 +1,21 @@
+# Project MCP servers for Codex. Claude reads the same servers from .mcp.json.
+# Both call scripts/mcp-serve.sh; see docs/MCP-SETUP.md.
+# Codex loads this file only after the project is trusted.
+
+[mcp_servers.cpu-perf]
+command = "bash"
+args = ["scripts/mcp-serve.sh", "cpu-perf"]
+startup_timeout_sec = 120
+
+[mcp_servers.topdown]
+command = "bash"
+args = ["scripts/mcp-serve.sh", "topdown"]
+startup_timeout_sec = 120
+# Codex starts MCP servers with a reduced environment; pass the storage settings through.
+env_vars = ["TOPDOWN_BACKEND", "TOPDOWN_DSN", "TOPDOWN_DB_PATH", "TOPDOWN_COLLECTOR", "TOPDOWN_TOPLEV_PATH", "TOPDOWN_PMU_TOOLS_DIR", "PERF_WORKSPACE_ENV", "XDG_CONFIG_HOME"]
+
+[mcp_servers.pyroscope]
+command = "bash"
+args = ["scripts/mcp-serve.sh", "pyroscope"]
+startup_timeout_sec = 120
+env_vars = ["PYROSCOPE_URL", "PYROSCOPE_TENANT", "PYROSCOPE_USER", "PYROSCOPE_PASSWORD", "PYROSCOPE_SSM_TARGET", "PYROSCOPE_AWS_PROFILE", "PYROSCOPE_AWS_REGION", "PYROSCOPE_SERVICE", "PERF_WORKSPACE_ENV", "XDG_CONFIG_HOME", "AWS_PROFILE", "AWS_REGION"]

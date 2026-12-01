@@ -30,6 +30,10 @@ primary sources as a disclosed fallback, and restore MCP use when possible. Neve
 claim a consultation happened when it did not. Keep indexing and retrieval off the
 benchmark runner; the immutable referee and existing acceptance gates remain.
 
+The `cpu-perf`, `topdown` and `pyroscope` servers are already wired for Claude and Codex; see
+[docs/MCP-SETUP.md](docs/MCP-SETUP.md) for how they start and where topdown stores runs, and
+[docs/PYROSCOPE.md](docs/PYROSCOPE.md) for pushing and reading sampling profiles.
+
 ---
 
 ## Required TMA classification — every experiment
