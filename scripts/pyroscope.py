@@ -32,6 +32,7 @@ import base64
 import collections
 import contextlib
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -176,14 +177,21 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
+LOOPBACK = ('127.0.0.1', 'localhost', '::1')
 OPENER = urllib.request.build_opener(NoRedirect)
+# This machine (which includes the SSM port-forward) is never reached through an http_proxy.
+LOCAL_OPENER = urllib.request.build_opener(NoRedirect, urllib.request.ProxyHandler({}))
+
+
+def opener(base):
+    return LOCAL_OPENER if urllib.parse.urlsplit(base).hostname in LOOPBACK else OPENER
 
 
 def auth_headers(base):
     headers = {'X-Scope-OrgID': tenant()}
     if setting('PYROSCOPE_USER'):
         u = urllib.parse.urlsplit(base)
-        if u.scheme != 'https' and u.hostname not in ('127.0.0.1', 'localhost', '::1'):
+        if u.scheme != 'https' and u.hostname not in LOOPBACK:
             raise RuntimeError('refusing to send PYROSCOPE_USER/PYROSCOPE_PASSWORD over plain http to a '
                                'host that is not this machine: use an https URL')
         token = '%s:%s' % (setting('PYROSCOPE_USER'), setting('PYROSCOPE_PASSWORD'))
@@ -200,7 +208,7 @@ def request(base, path, body=None, data=None, params=None, retries=4):
     for attempt in range(retries + 1):
         req = urllib.request.Request(url, data=data, headers=headers, method='POST')
         try:
-            with OPENER.open(req, timeout=120) as r:
+            with opener(base).open(req, timeout=120) as r:
                 raw = r.read()
                 return json.loads(raw) if raw.strip().startswith(b'{') else raw.decode(errors='replace')
         except urllib.error.HTTPError as e:
@@ -214,24 +222,29 @@ def request(base, path, body=None, data=None, params=None, retries=4):
                 time.sleep(2 ** attempt)
                 continue
             raise RuntimeError('cannot reach the Pyroscope server: %s' % e.reason) from None
-        except OSError as e:   # a timeout while reading the response
-            raise RuntimeError('the Pyroscope server did not answer: %s' % e) from None
+        except (OSError, http.client.HTTPException) as e:   # a timeout, or an answer that is not HTTP
+            raise RuntimeError('the Pyroscope server did not answer: %s' % (e or type(e).__name__)) from None
 
 
 def check_ready(base):
     """Refuse to push to a server that says it is not ready: it can answer 200 and still drop the data."""
     req = urllib.request.Request(base + '/ready', headers=auth_headers(base))
     try:
-        with OPENER.open(req, timeout=15) as r:
+        with opener(base).open(req, timeout=15) as r:
             body = r.read().decode(errors='replace').strip()
     except urllib.error.HTTPError as e:
         if e.code == 503:
             raise RuntimeError('the Pyroscope server is not ready yet: %s'
                                % e.read().decode(errors='replace').strip()[:200]) from None
         if e.code in (401, 403):
-            raise RuntimeError('the Pyroscope server refused the credentials (HTTP %d)' % e.code) from None
+            raise RuntimeError('the Pyroscope server refused the request (HTTP %d): %s' % (
+                e.code, 'check PYROSCOPE_USER and PYROSCOPE_PASSWORD' if setting('PYROSCOPE_USER')
+                else 'it wants credentials and PYROSCOPE_USER is not set')) from None
+        if 300 <= e.code < 400:
+            raise RuntimeError('the Pyroscope server answered /ready with a redirect (HTTP %d), which is '
+                               'not followed: set PYROSCOPE_URL to the final address' % e.code) from None
         return  # the endpoint is not exposed on this path: readiness unknown
-    except OSError:
+    except (OSError, http.client.HTTPException):
         return
     if body != 'ready':
         raise RuntimeError('the Pyroscope server is not ready yet: %s' % body[:200])
