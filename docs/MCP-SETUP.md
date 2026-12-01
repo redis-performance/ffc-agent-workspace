@@ -13,6 +13,8 @@ Both agents start them through one launcher, `scripts/mcp-serve.sh`, at pinned v
 - Claude reads `.mcp.json` and asks once to approve the project servers.
 - Codex reads `.codex/config.toml` after the project is trusted.
 
+Start the agent from the repository root: both files name the launcher by a relative path.
+
 The only prerequisite is [uv](https://docs.astral.sh/uv/). The first start downloads the
 packages; later starts use uv's cache.
 
@@ -33,7 +35,8 @@ TOPDOWN_DSN=postgresql://USER:PASSWORD@HOST:5432/DBNAME
 
 Put them in the environment, or in a private file outside the repository
 (`~/.config/perf-agent-workspace/mcp.env`, `KEY=VALUE` lines, mode 0600). The environment wins
-over the file. `PERF_WORKSPACE_ENV` points at a different file.
+over the file. `PERF_WORKSPACE_ENV` points at a different file. Each server is given only its
+own keys from the file (`TOPDOWN_*` or `PYROSCOPE_*`), and `cpu-perf` none.
 
 - The first connection creates the `runs` and `samples` tables, so the database user needs the
   right to create tables until they exist.

@@ -23,7 +23,7 @@ mcp = FastMCP('pyroscope')
 def guarded(fn, *args):
     try:
         return fn(*args)
-    except (RuntimeError, ValueError) as e:
+    except (RuntimeError, ValueError, OSError) as e:
         return {'error': str(e)}
 
 

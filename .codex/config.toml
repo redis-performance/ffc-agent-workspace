@@ -12,7 +12,7 @@ command = "bash"
 args = ["scripts/mcp-serve.sh", "topdown"]
 startup_timeout_sec = 120
 # Codex starts MCP servers with a reduced environment; pass the storage settings through.
-env_vars = ["TOPDOWN_BACKEND", "TOPDOWN_DSN", "TOPDOWN_DB_PATH", "PERF_WORKSPACE_ENV", "XDG_CONFIG_HOME"]
+env_vars = ["TOPDOWN_BACKEND", "TOPDOWN_DSN", "TOPDOWN_DB_PATH", "TOPDOWN_COLLECTOR", "TOPDOWN_TOPLEV_PATH", "TOPDOWN_PMU_TOOLS_DIR", "PERF_WORKSPACE_ENV", "XDG_CONFIG_HOME"]
 
 [mcp_servers.pyroscope]
 command = "bash"

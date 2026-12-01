@@ -38,6 +38,7 @@ import socket
 import stat
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.parse
@@ -51,6 +52,8 @@ MAX_BYTES = 1 << 20     # so a push goes out in paced chunks
 MAX_RANGE_MS = 31 * 86400 * 1000 - 60000
 LABEL_NAME = re.compile(r'^[A-Za-z_][A-Za-z0-9_]*$')
 RESERVED = ('service_name', '__name__')
+HEADER = re.compile(r'^\s*(\S.*?)\s+\d+(?:/\d+)?\s+(?:\[\d+\]\s+)?\d+\.\d+:\s')
+DSO = r'\([^()]*(?:\(deleted\))?\)'   # "(/path/to/binary)", also "(/path/to/binary (deleted))"
 ROOTS = frozenset(('_start', '__libc_start_main', '__libc_start_main_impl', '__libc_start_call_main', 'main',
                    'thread_start', 'start_thread', 'clone', 'clone3', '__clone', '__clone3', '[unknown]'))
 
@@ -66,22 +69,32 @@ def env_file():
     return os.environ.get('PERF_WORKSPACE_ENV') or os.path.join(base, 'perf-agent-workspace', 'mcp.env')
 
 
+_env_loaded = False
+
+
 def load_env():
-    """Fill unset PYROSCOPE_* variables from the private file. The environment wins."""
-    path = env_file()
-    if not os.path.isfile(path):
+    """Fill unset PYROSCOPE_* variables from the private file, once. The environment wins."""
+    global _env_loaded
+    if _env_loaded:
         return
-    if stat.S_IMODE(os.stat(path).st_mode) & 0o077:
-        raise RuntimeError('%s must be mode 0600' % path)
-    with open(path) as f:
-        for line in f:
-            m = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)=(.*)$', line.strip())
-            if m and m.group(1).startswith('PYROSCOPE_') and not os.environ.get(m.group(1)):
-                os.environ[m.group(1)] = m.group(2)
+    path = env_file()
+    if os.path.isfile(path):
+        if stat.S_IMODE(os.stat(path).st_mode) & 0o077:
+            raise RuntimeError('%s must be mode 0600' % path)
+        with open(path) as f:
+            for line in f:
+                m = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)=(.*)$', line.strip())
+                if m and m.group(1).startswith('PYROSCOPE_') and not os.environ.get(m.group(1)):
+                    value = m.group(2)
+                    if len(value) >= 2 and value[0] == value[-1] and value[0] in '"\'':
+                        value = value[1:-1]
+                    os.environ[m.group(1)] = value
+    _env_loaded = True
 
 
 def setting(name, default=''):
-    return os.environ.get(name, default)
+    load_env()
+    return os.environ.get(name) or default
 
 
 def service():
@@ -121,13 +134,19 @@ def server():
         cmd += ['--profile', setting('PYROSCOPE_AWS_PROFILE')]
     if setting('PYROSCOPE_AWS_REGION'):
         cmd += ['--region', setting('PYROSCOPE_AWS_REGION')]
-    proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                            start_new_session=True)
+    log = tempfile.TemporaryFile()   # a file, not a pipe: nothing reads it while the session is open
+    try:
+        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
+                                start_new_session=True)
+    except OSError as e:
+        log.close()
+        raise RuntimeError('cannot start the AWS CLI for the SSM port-forward: %s' % e) from None
     try:
         deadline = time.time() + 30
         while True:
             if proc.poll() is not None:
-                out = proc.stdout.read().decode(errors='replace')[-400:]
+                log.seek(0)
+                out = log.read().decode(errors='replace')[-400:]
                 raise RuntimeError('the SSM port-forward ended (is the AWS login current?): %s' % out.strip())
             try:
                 socket.create_connection(('127.0.0.1', port), timeout=1).close()
@@ -140,8 +159,13 @@ def server():
     finally:
         with contextlib.suppress(ProcessLookupError):
             os.killpg(proc.pid, 15)
-        with contextlib.suppress(subprocess.TimeoutExpired):
+        try:
             proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(proc.pid, 9)
+            proc.wait()
+        log.close()
 
 
 def request(base, path, body=None, data=None, params=None, retries=4):
@@ -149,6 +173,10 @@ def request(base, path, body=None, data=None, params=None, retries=4):
     headers = {}
     headers['X-Scope-OrgID'] = tenant()
     if setting('PYROSCOPE_USER'):
+        u = urllib.parse.urlsplit(base)
+        if u.scheme != 'https' and u.hostname not in ('127.0.0.1', 'localhost', '::1'):
+            raise RuntimeError('refusing to send PYROSCOPE_USER/PYROSCOPE_PASSWORD over plain http to a '
+                               'host that is not this machine: use an https URL')
         token = '%s:%s' % (setting('PYROSCOPE_USER'), setting('PYROSCOPE_PASSWORD'))
         headers['Authorization'] = 'Basic ' + base64.b64encode(token.encode()).decode()
     if body is not None:
@@ -171,6 +199,8 @@ def request(base, path, body=None, data=None, params=None, retries=4):
                 time.sleep(2 ** attempt)
                 continue
             raise RuntimeError('cannot reach the Pyroscope server: %s' % e.reason) from None
+        except OSError as e:   # a timeout while reading the response
+            raise RuntimeError('the Pyroscope server did not answer: %s' % e) from None
 
 
 def check_ready(base):
@@ -183,7 +213,7 @@ def check_ready(base):
             raise RuntimeError('the Pyroscope server is not ready yet: %s'
                                % e.read().decode(errors='replace').strip()[:200]) from None
         return  # the endpoint is not exposed on this path: readiness unknown
-    except urllib.error.URLError:
+    except OSError:
         return
     if body != 'ready':
         raise RuntimeError('the Pyroscope server is not ready yet: %s' % body[:200])
@@ -211,7 +241,7 @@ def selector(text):
         m = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\s*(=~|!=|!~|=)\s*(.*)$', item)
         if not m:
             raise ValueError('bad matcher %r (want k=v or k=~regex)' % item)
-        parts.append('%s%s"%s"' % (m.group(1), m.group(2), m.group(3).replace('"', '\\"')))
+        parts.append('%s%s"%s"' % (m.group(1), m.group(2), m.group(3).replace('\\', '\\\\').replace('"', '\\"')))
     return '{%s}' % ','.join(parts)
 
 
@@ -248,16 +278,18 @@ def fold_perf_script(lines):
         if not line.strip():
             flush()
             continue
-        if not line[0].isspace():
+        # A sample header is "comm pid[/tid] [cpu] seconds.micros: ..."; perf pads the comm with
+        # leading blanks when there is no call graph, so indentation does not tell the two apart.
+        head = HEADER.match(line)
+        if head or not line[0].isspace():
             flush()
-            head = re.match(r'^(.*?)\s+\d+(?:/\d+)?\s', line)
             comm = head.group(1).strip() if head else 'unknown'
             # Flat captures (no call graph) carry the symbol on the header line.
-            flat = re.match(r'^.*:\s+[0-9a-f]+\s+(.+?)\s+\([^()]*\)\s*$', line)
+            flat = re.match(r'^.*:\s+[0-9a-f]+\s+(.+?)\s+' + DSO + r'\s*$', line)
             if flat:
                 frames = [re.sub(r'\+0x[0-9a-f]+$', '', flat.group(1))]
             continue
-        m = re.match(r'^\s+[0-9a-f]+\s+(.+?)\s+\([^()]*\)\s*$', line)
+        m = re.match(r'^\s+[0-9a-f]+\s+(.+?)\s+' + DSO + r'\s*$', line)
         if m:
             frames.append(re.sub(r'\+0x[0-9a-f]+$', '', m.group(1)))
     flush()
@@ -342,7 +374,10 @@ def top_rows(agg, n):
 
 
 def diff_rows(a, b, n):
-    ga, gb = a['grand'] or 1, b['grand'] or 1
+    for side, agg in (('a', a), ('b', b)):
+        if not agg['grand']:
+            raise RuntimeError('side %s has no samples (check the labels): nothing to compare' % side)
+    ga, gb = a['grand'], b['grand']
     rows = []
     for name in set(a['self']) | set(b['self']):
         pa, pb = 100.0 * a['self'][name] / ga, 100.0 * b['self'][name] / gb
@@ -417,12 +452,16 @@ def op_push(path, sample_rate, labels, dry_run=False, perf_script=False, min_sha
     Threads under `min_share` percent of the samples (the launcher before exec, e.g. taskset) are
     not pushed; they are listed as skipped.
     """
+    if sample_rate <= 0:
+        raise ValueError('--sample-rate must be the positive sampling frequency of the capture, in Hz')
     if perf_script:
         with open(path) as f:
             by_comm = fold_perf_script(f)
         grand = sum(sum(stacks.values()) for stacks in by_comm.values())
         if not grand:
             raise RuntimeError('%s has no samples' % path)
+        if all(100.0 * sum(stacks.values()) / grand < min_share for stacks in by_comm.values()):
+            raise RuntimeError('every thread in %s is under %.1f%% of the samples: lower --min-share' % (path, min_share))
         out = []
         for comm, stacks in sorted(by_comm.items()):
             n = sum(stacks.values())
@@ -475,7 +514,7 @@ def table(rows, columns):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    p.add_argument('--json', action='store_true', help='print JSON')
+    p.add_argument('--json', action='store_true', help='print JSON (goes before the command)')
     sub = p.add_subparsers(dest='cmd', required=True)
     sub.add_parser('status')
     s = sub.add_parser('fold')
@@ -544,6 +583,8 @@ def main():
         print('\n'.join(out))
     elif a.cmd in ('top', 'top-file'):
         table(out['rows'], ['self_pct', 'total_pct', 'function'])
+        if out['unrooted_pct'] is not None:
+            print('unrooted_pct: %s' % out['unrooted_pct'])
     else:
         table(out['rows'], ['a_self_pct', 'b_self_pct', 'delta_pp', 'function'])
 

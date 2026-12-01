@@ -20,8 +20,9 @@ environment, or from the private file `scripts/mcp-serve.sh` also reads
 | `PYROSCOPE_URL` | Base URL of the server |
 | `PYROSCOPE_SSM_TARGET` | Instead of a URL: an EC2 instance id, reached on port 4040 through an AWS SSM port-forward that the script opens and closes itself |
 | `PYROSCOPE_AWS_PROFILE`, `PYROSCOPE_AWS_REGION` | For that port-forward (needs a current AWS login and the session-manager-plugin) |
-| `PYROSCOPE_USER`, `PYROSCOPE_PASSWORD` | Optional HTTP basic auth |
+| `PYROSCOPE_USER`, `PYROSCOPE_PASSWORD` | Optional HTTP basic auth. Sent only to an `https` URL or to this machine |
 | `PYROSCOPE_TENANT` | Tenant. Defaults to this workspace's own tenant, so workspaces never mix |
+| `PYROSCOPE_SERVICE` | Service name of the series. Defaults to this workspace's own |
 
 Without these, nothing is sent anywhere: the MCP tools and the script report "not configured",
 and `top-file` / `diff-file` still work on local folded files.
@@ -87,7 +88,10 @@ scripts/pyroscope.py labels                 # label names
 scripts/pyroscope.py labels git             # values of one label
 scripts/pyroscope.py top  'experiment=EXP-NNN,variant=baseline,row=<row>'
 scripts/pyroscope.py diff 'experiment=EXP-NNN,variant=baseline' 'experiment=EXP-NNN,variant=candidate'
+scripts/pyroscope.py --json top 'experiment=EXP-NNN'      # --json goes before the command
 ```
+
+A `diff` where one side matches no samples is an error, not a result.
 
 The MCP server exposes the same reads as `pyroscope_status`, `pyroscope_labels`, `pyroscope_top`
 and `pyroscope_diff`. It never pushes.
