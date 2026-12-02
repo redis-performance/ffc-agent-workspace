@@ -191,3 +191,18 @@ otherwise the loop above.
 - Run ids are the server's. The local ids from the collection machine are in each run's
   `source_run_id` label.
 
+
+## Reference sampling profiles
+
+`baselines/profiles/<row>.folded` holds one folded-stack CPU profile per benchmark row, captured on the same
+hardware class as the TMA baseline (`perf record`, then `scripts/pyroscope.py fold`). They need no server:
+
+```bash
+scripts/pyroscope.py top-file  baselines/profiles/<row>.folded                      # where the time goes
+scripts/pyroscope.py diff-file baselines/profiles/<row>.folded your-capture.folded  # against your own capture
+```
+
+Captured 2026-11-30 and 2026-12-01 at the library commit named above. A profile from other hardware or another
+compiler is a map of where to look, not a number to match: capture your own baseline on your machine before
+you compare a candidate against anything.
+In the ffc profiles about 30% of samples are `[unknown]`: frames in code built without frame information. Treat the named functions' shares as lower bounds.
