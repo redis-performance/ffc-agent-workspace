@@ -1,0 +1,119 @@
+diff --git a/benchmarks/CMakeLists.txt b/benchmarks/CMakeLists.txt
+index f5de0d8..41e381a 100644
+--- a/benchmarks/CMakeLists.txt
++++ b/benchmarks/CMakeLists.txt
+@@ -1,5 +1,14 @@
+ add_executable(benchmark benchmark.cpp to_chars.cpp)
+ add_executable(benchmark32 benchmark32.cpp to_chars.cpp)
++
++if(DEFINED FFC_DIR)
++  message(STATUS "ffc: enabled (FFC_DIR=${FFC_DIR})")
++  target_compile_definitions(benchmark   PRIVATE ENABLE_FFC)
++  target_compile_definitions(benchmark32 PRIVATE ENABLE_FFC)
++  target_include_directories(benchmark   PRIVATE ${FFC_DIR})
++  target_include_directories(benchmark32 PRIVATE ${FFC_DIR})
++endif()
++
+ set_property(
+     TARGET benchmark benchmark32
+     PROPERTY CXX_STANDARD 17)
+diff --git a/benchmarks/benchmark.cpp b/benchmarks/benchmark.cpp
+index 51c258a..9a918df 100644
+--- a/benchmarks/benchmark.cpp
++++ b/benchmarks/benchmark.cpp
+@@ -12,6 +12,13 @@
+ #include "ryu_parse.h"
+ #endif
+ 
++#ifdef ENABLE_FFC
++extern "C" {
++#define FFC_IMPL
++#include "ffc.h"
++}
++#endif
++
+ 
+ #include "double-conversion/ieee.h"
+ #include "double-conversion/double-conversion.h"
+@@ -189,6 +196,21 @@ double findmax_fastfloat(std::vector<std::basic_string<CharT>> &s) {
+   return answer;
+ }
+ 
++#ifdef ENABLE_FFC
++double findmax_ffc(std::vector<std::string> &s) {
++  double answer = 0;
++  double x = 0;
++  for (std::string &st : s) {
++    ffc_result r = ffc_from_chars_double(st.data(), st.data() + st.size(), &x);
++    if (r.ptr == st.data()) {
++      throw std::runtime_error("bug in findmax_ffc");
++    }
++    answer = answer > x ? answer : x;
++  }
++  return answer;
++}
++#endif
++
+ #ifndef __CYGWIN__
+ double findmax_absl_from_chars(std::vector<std::string> &s) {
+   double answer = 0;
+@@ -362,6 +384,9 @@ void process(std::vector<std::string> &lines, size_t volume) {
+   pretty_print(volume, lines.size(), "abseil", time_it_ns(lines, findmax_absl_from_chars, repeat));
+ #endif
+   pretty_print(volume, lines.size(), "fastfloat", time_it_ns(lines, findmax_fastfloat<char>, repeat));
++#ifdef ENABLE_FFC
++  pretty_print(volume, lines.size(), "ffc", time_it_ns(lines, findmax_ffc, repeat));
++#endif
+ #ifdef FROM_CHARS_AVAILABLE_MAYBE
+   pretty_print(volume, lines.size(), "from_chars", time_it_ns(lines, findmax_from_chars, repeat));
+ #endif
+diff --git a/benchmarks/benchmark32.cpp b/benchmarks/benchmark32.cpp
+index d1bc5ff..f08461a 100644
+--- a/benchmarks/benchmark32.cpp
++++ b/benchmarks/benchmark32.cpp
+@@ -12,6 +12,13 @@
+ #include "ryu_parse.h"
+ #endif
+ 
++#ifdef ENABLE_FFC
++extern "C" {
++#define FFC_IMPL
++#include "ffc.h"
++}
++#endif
++
+ 
+ #include "cxxopts.hpp"
+ #if defined(__linux__) || (__APPLE__ &&  __aarch64__)
+@@ -139,6 +146,21 @@ double findmax_fastfloat(std::vector<std::basic_string<CharT>> &s) {
+   return answer;
+ }
+ 
++#ifdef ENABLE_FFC
++double findmax_ffc(std::vector<std::string> &s) {
++  float answer = 0;
++  float x = 0;
++  for (std::string &st : s) {
++    ffc_result r = ffc_from_chars_float(st.data(), st.data() + st.size(), &x);
++    if (r.ptr == st.data()) {
++      throw std::runtime_error("bug in findmax_ffc");
++    }
++    answer = answer > x ? answer : x;
++  }
++  return answer;
++}
++#endif
++
+ #ifndef __CYGWIN__
+ double findmax_absl_from_chars(std::vector<std::string> &s) {
+   double answer = 0;
+@@ -297,6 +319,9 @@ void process(std::vector<std::string> &lines, size_t volume) {
+   pretty_print(volume, lines.size(), "abseil", time_it_ns(lines, findmax_absl_from_chars, repeat));
+ #endif
+   pretty_print(volume, lines.size(), "fastfloat", time_it_ns(lines, findmax_fastfloat<char>, repeat));
++#ifdef ENABLE_FFC
++  pretty_print(volume, lines.size(), "ffc", time_it_ns(lines, findmax_ffc, repeat));
++#endif
+ #ifdef FROM_CHARS_AVAILABLE_MAYBE
+   pretty_print(volume, lines.size(), "from_chars", time_it_ns(lines, findmax_from_chars, repeat));
+ #endif

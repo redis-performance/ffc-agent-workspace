@@ -13,6 +13,7 @@ B="$WORKSPACE/simple_fastfloat_benchmark"; D="$B/data"
 PROF="$(command -v llvm-profdata || command -v llvm-profdata-18)"
 FLAGS="-march=native -DFFC_ROUNDS_TO_NEAREST"
 
+"$WORKSPACE/scripts/harness-prepare.sh"
 make -C "$FFC_DIR" ffc.h >/dev/null
 rm -rf /tmp/racepgo && mkdir -p /tmp/racepgo
 

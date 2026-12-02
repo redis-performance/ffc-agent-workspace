@@ -4,6 +4,10 @@
 [submodule "simple_fastfloat_benchmark"]
 	path = simple_fastfloat_benchmark
 	url = https://github.com/filipecosta90/simple_fastfloat_benchmark.git
+	# Pinned to a public upstream commit. scripts/harness-prepare.sh applies
+	# patches/simple_fastfloat_benchmark-ffc.patch and verifies the result, so the
+	# patched working tree is expected and is not reported as a change.
+	ignore = dirty
 [submodule "fast_float"]
 	path = fast_float
 	url = https://github.com/redis-performance/fast_float.git
