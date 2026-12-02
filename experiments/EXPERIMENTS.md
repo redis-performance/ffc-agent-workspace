@@ -3,7 +3,7 @@
 Append-only. Every experiment gets an entry — wins, rejections, and parks alike.
 Knowing what didn't work is as valuable as knowing what did.
 
-Use `approaches/TEMPLATE.md` to copy-paste the structure.
+Use `experiments/TEMPLATE.md` to copy-paste the structure.
 
 ---
 

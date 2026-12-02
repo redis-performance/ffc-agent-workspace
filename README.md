@@ -166,8 +166,11 @@ ffc/                            ffc.h source (submodule — redis-performance/ff
     ffc.h                       Core algorithm
     common.h                    SIMD detection, inline helpers
     bigint.h                    Slow path (Eisel-Lemire fallback)
-simple_fastfloat_benchmark/     Lemire's benchmark suite (submodule — filipecosta90/fork)
-  benchmarks/benchmark.cpp      ffc wired in via ENABLE_FFC
+simple_fastfloat_benchmark/     Lemire's benchmark suite (submodule, pinned to a public commit)
+  benchmarks/benchmark.cpp      ffc wired in via ENABLE_FFC, by the patch below
+patches/
+  simple_fastfloat_benchmark-ffc.patch   The only change to the harness; applied and verified
+                                by scripts/harness-prepare.sh, never edited
   data/                         canada.txt, mesh.txt, random generators
 experiments/
   EXPERIMENTS.md                Append-only experiments log
@@ -180,8 +183,10 @@ experiments/
     proposals/                  3 proposals + chair decision
     variants/                   3 implementation diffs + bench results
 scripts/
+  harness-prepare.sh            Patch the harness and verify its content hash (--check: verify only)
   build-bench.sh                Regenerate ffc.h + rebuild benchmark
   run-bench.sh                  Run all benchmark datasets, save output
+  bench-compare.py              A/A noise floor; baseline vs candidate against it
   run-profile.sh                perf record + report on benchmark binary
   select.sh                     Selection phase: 3 proposers + chair (parallel)
   implement.sh                  Implementation phase: 3 variants + best-wins (parallel)
@@ -204,12 +209,18 @@ scripts/
 
 ## Quick Start
 
+Not a maintainer? [docs/PARTICIPANTS.md](docs/PARTICIPANTS.md) has the same loop for a machine
+of your own, with the noise floor, the correctness gate and what to do without `perf` access.
+
 ```bash
-git clone --recurse-submodules <this-repo>
+git clone --recurse-submodules https://github.com/redis-performance/ffc-agent-workspace.git
 cd ffc-agent-workspace
 
-# Build benchmark with ffc wired in
+# Build benchmark with ffc wired in (patches and verifies the harness first)
 ./scripts/build-bench.sh
+
+# Correctness gate: before any measurement
+make -C ffc test
 
 # Step 1: get baseline numbers
 ./scripts/run-bench.sh

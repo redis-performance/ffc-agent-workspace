@@ -137,6 +137,9 @@ Set `ANTHROPIC_API_KEY` or use `CLAUDE_CODE_OAUTH_TOKEN` for the claude CLI.
 
 - `ffc/ffc.h` is the amalgamated header; always regenerate it after editing `src/`
 - The benchmark's `ENABLE_FFC` cmake flag wires ffc into `simple_fastfloat_benchmark`
-- `sudo` is needed for `perf` hardware counter access (branch misses, IPC)
+- `perf` needs hardware counter access (branch misses, IPC): `kernel.perf_event_paranoid` of 1 or
+  lower, or `sudo`. No script requires `sudo`; without counter access see docs/PARTICIPANTS.md
+- The harness is pinned to a public commit plus `patches/simple_fastfloat_benchmark-ffc.patch`;
+  `scripts/harness-prepare.sh` applies and verifies it. Never edit the harness or the patch
 - `benchmark32` tests float (32-bit) parsing; `benchmark` tests double (64-bit)
 - The benchmark runs 100 repetitions per dataset by default — sufficient for stable numbers
