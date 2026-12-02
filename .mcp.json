@@ -23,6 +23,14 @@
         "scripts/mcp-serve.sh",
         "pyroscope"
       ]
+    },
+    "topdown-shared": {
+      "type": "stdio",
+      "command": "bash",
+      "args": [
+        "scripts/mcp-serve.sh",
+        "topdown-shared"
+      ]
     }
   }
 }
