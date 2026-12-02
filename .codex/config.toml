@@ -19,3 +19,9 @@ command = "bash"
 args = ["scripts/mcp-serve.sh", "pyroscope"]
 startup_timeout_sec = 120
 env_vars = ["PYROSCOPE_URL", "PYROSCOPE_TENANT", "PYROSCOPE_USER", "PYROSCOPE_PASSWORD", "PYROSCOPE_SSM_TARGET", "PYROSCOPE_AWS_PROFILE", "PYROSCOPE_AWS_REGION", "PYROSCOPE_SERVICE", "PERF_WORKSPACE_ENV", "XDG_CONFIG_HOME", "AWS_PROFILE", "AWS_REGION"]
+
+[mcp_servers.topdown-shared]
+command = "bash"
+args = ["scripts/mcp-serve.sh", "topdown-shared"]
+startup_timeout_sec = 120
+env_vars = ["TOPDOWN_SHARED_URL", "TOPDOWN_SHARED_USER", "TOPDOWN_SHARED_PASSWORD", "TOPDOWN_SHARED_FFC_USER", "TOPDOWN_SHARED_FFC_PASSWORD", "TOPDOWN_VERSION", "PERF_WORKSPACE_ENV", "XDG_CONFIG_HOME"]

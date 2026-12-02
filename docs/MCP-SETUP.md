@@ -1,12 +1,13 @@
 # MCP server setup
 
-Three MCP servers are wired into this workspace for both Claude and Codex:
+Four MCP servers are wired into this workspace for both Claude and Codex:
 
 | Server | What it is for | Rule |
 |---|---|---|
 | `cpu-perf` | Source retrieval and evidence checks | [PERFORMANCE-MCP.md](PERFORMANCE-MCP.md) |
 | `topdown` | Collect, store, query and compare TMA runs with topdown-profiler | [TMA-REPORTING.md](TMA-REPORTING.md) |
 | `pyroscope` | Read-only queries over pushed sampling profiles | [PYROSCOPE.md](PYROSCOPE.md) |
+| `topdown-shared` | Push TMA runs collected here to the shared topdown server, and query everyone's | [TOPDOWN-SHARED.md](TOPDOWN-SHARED.md) |
 
 Both agents start them through one launcher, `scripts/mcp-serve.sh`, at pinned versions:
 
@@ -36,7 +37,7 @@ TOPDOWN_DSN=postgresql://USER:PASSWORD@HOST:5432/DBNAME
 Put them in the environment, or in a private file outside the repository
 (`~/.config/perf-agent-workspace/mcp.env`, `KEY=VALUE` lines, mode 0600). The environment wins
 over the file. `PERF_WORKSPACE_ENV` points at a different file. Each server is given only its
-own keys from the file (`TOPDOWN_*` or `PYROSCOPE_*`), and `cpu-perf` none.
+own keys from the file (`TOPDOWN_*`, `TOPDOWN_SHARED_*` or `PYROSCOPE_*`), and `cpu-perf` none.
 
 - The first connection creates the `runs` and `samples` tables, so the database user needs the
   right to create tables until they exist.
@@ -56,6 +57,8 @@ own keys from the file (`TOPDOWN_*` or `PYROSCOPE_*`), and `cpu-perf` none.
 
 ## Versions
 
-`scripts/mcp-serve.sh` pins `topdown-profiler` 0.3.2 and `cpu-perf` 0.1.1 (checked on
-1 December 2026). `TOPDOWN_VERSION` and `CPU_PERF_VERSION` override them for a single run.
-Use topdown-profiler 0.3.2 or later: 0.3.1 as published does not start.
+`scripts/mcp-serve.sh` pins `topdown-profiler` 0.3.3 and `cpu-perf` 0.1.1 (checked on
+2 December 2026). `TOPDOWN_VERSION` and `CPU_PERF_VERSION` override them for a single run.
+Use topdown-profiler 0.3.3 or later: it is the first release that can export a run for the
+shared server, and the first whose collection works on ARM hosts where only per-process counting
+returns values.

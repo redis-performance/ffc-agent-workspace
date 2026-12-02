@@ -6,12 +6,13 @@
 #   scripts/mcp-serve.sh cpu-perf   CPU Performance Engineering library (docs/PERFORMANCE-MCP.md)
 #   scripts/mcp-serve.sh topdown    topdown-profiler: collect, store and query TMA runs
 #   scripts/mcp-serve.sh pyroscope read-only queries over pushed sampling profiles (docs/PYROSCOPE.md)
+#   scripts/mcp-serve.sh topdown-shared   push and query TMA runs on the shared server (docs/TOPDOWN-SHARED.md)
 #   scripts/mcp-serve.sh check      print the resolved configuration, without secrets
 #
 # Storage for topdown is a local SQLite file unless TOPDOWN_BACKEND=postgresql and TOPDOWN_DSN
 # are set. Settings come from the environment, then from an optional private file outside the
 # repository (KEY=VALUE lines, mode 0600). Each server is given only its own keys from that file
-# (TOPDOWN_* or PYROSCOPE_*); cpu-perf is given none.
+# (TOPDOWN_*, TOPDOWN_SHARED_* or PYROSCOPE_*); cpu-perf is given none.
 #
 #   ${PERF_WORKSPACE_ENV:-${XDG_CONFIG_HOME:-~/.config}/perf-agent-workspace/mcp.env}
 #
@@ -19,9 +20,9 @@
 # stdout is the MCP channel: nothing else may write to it.
 set -euo pipefail
 
-TOPDOWN_VERSION="${TOPDOWN_VERSION:-0.3.2}"
+TOPDOWN_VERSION="${TOPDOWN_VERSION:-0.3.3}"
 CPU_PERF_VERSION="${CPU_PERF_VERSION:-0.1.1}"
-# For scripts/pyroscope_mcp.py, which imports FastMCP from its mcp 1.x location.
+# For scripts/pyroscope_mcp.py and scripts/topdown_shared.py, which use the mcp 1.x SDK.
 MCP_SDK='mcp[cli]>=1.24,<2'
 ENV_FILE="${PERF_WORKSPACE_ENV:-${XDG_CONFIG_HOME:-$HOME/.config}/perf-agent-workspace/mcp.env}"
 
@@ -68,12 +69,19 @@ case "${1:-}" in
   cpu-perf) exec uvx --quiet "cpu-perf==$CPU_PERF_VERSION" serve ;;
   topdown)
     load_env_file TOPDOWN
+    # The local server collects and stores here; the shared server's credential is not its business.
+    unset TOPDOWN_SHARED_URL TOPDOWN_SHARED_USER TOPDOWN_SHARED_PASSWORD "${!TOPDOWN_SHARED_@}"
     topdown_pkg
     exec uvx --quiet --from "$TOPDOWN_PKG" topdown mcp-serve ;;
   pyroscope)
     # scripts/pyroscope.py reads its own PYROSCOPE_* keys from the private file.
     CDPATH='' cd -- "$(dirname -- "$0")/.." >/dev/null
     exec uv run --quiet --no-project --with "$MCP_SDK" python scripts/pyroscope_mcp.py ;;
+  topdown-shared)
+    # scripts/topdown_shared.py reads its own TOPDOWN_SHARED_* keys from the private file.
+    CDPATH='' cd -- "$(dirname -- "$0")/.." >/dev/null
+    export TOPDOWN_VERSION
+    exec uv run --quiet --no-project --with "$MCP_SDK" python scripts/topdown_shared.py serve ;;
   check)
     load_env_file 'TOPDOWN|PYROSCOPE'
     topdown_pkg
@@ -90,7 +98,12 @@ case "${1:-}" in
     else
       echo "pyroscope: not configured"
     fi
+    if [[ -n "${TOPDOWN_SHARED_URL:-}" ]]; then
+      echo "topdown shared: configured"
+    else
+      echo "topdown shared: not configured"
+    fi
     if [[ -f "$ENV_FILE" ]]; then echo "env file: $ENV_FILE"; else echo "env file: none"; fi
     ;;
-  *) die "usage: $0 cpu-perf|topdown|pyroscope|check" ;;
+  *) die "usage: $0 cpu-perf|topdown|pyroscope|topdown-shared|check" ;;
 esac
