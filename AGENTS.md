@@ -34,6 +34,10 @@ The `cpu-perf`, `topdown` and `pyroscope` servers are already wired for Claude a
 [docs/MCP-SETUP.md](docs/MCP-SETUP.md) for how they start and where topdown stores runs, and
 [docs/PYROSCOPE.md](docs/PYROSCOPE.md) for pushing and reading sampling profiles.
 
+Not a maintainer (an exercise participant, a new team member, an outside contributor)? Read
+[docs/PARTICIPANTS.md](docs/PARTICIPANTS.md) first: it says what to do without the benchmark fleet or the
+shared servers, and which rules here do not apply to you.
+
 ---
 
 ## Required TMA classification — every experiment
