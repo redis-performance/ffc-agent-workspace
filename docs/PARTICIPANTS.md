@@ -65,9 +65,9 @@ Every report needs the classification in [TMA-REPORTING.md](TMA-REPORTING.md). S
 benchmark pinned to a core, then, while it runs:
 
 ```bash
-uvx --from topdown-profiler==0.3.2 topdown collect --process <binary name> --level 1 --duration 10s \
+uvx --from topdown-profiler==0.3.3 topdown collect --process <binary name> --level 1 --duration 10s \
   --db experiments/<EXP>/tma.db --label experiment=<EXP> --label variant=baseline
-uvx --from topdown-profiler==0.3.2 topdown query --run-id <run id> --db experiments/<EXP>/tma.db
+uvx --from topdown-profiler==0.3.3 topdown query --run-id <run id> --db experiments/<EXP>/tma.db
 ```
 
 The `topdown` MCP server offers the same as `collect_topdown`, `list_profiling_runs` and
