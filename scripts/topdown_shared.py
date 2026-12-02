@@ -1,4 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --quiet --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["mcp[cli]>=1.24,<2"]
+# ///
 """Push TMA runs to the shared topdown server and read them back.
 
     scripts/topdown_shared.py status
@@ -281,6 +285,9 @@ def main():
             result = asyncio.run(remote_call(a.tool, json.loads(a.arguments)))
             print(text_of(result))
             sys.exit(1 if result.isError else 0)
+    except ImportError as e:
+        sys.exit('topdown-shared: the mcp SDK is missing (%s): run this file directly (it starts through uv), '
+                 'or with `uv run --with "mcp[cli]>=1.24,<2" python scripts/topdown_shared.py`' % e.name)
     except (RuntimeError, ValueError, OSError) as e:
         sys.exit('topdown-shared: %s' % e)
     print(json.dumps(out, indent=2))
