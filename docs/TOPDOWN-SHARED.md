@@ -39,8 +39,16 @@ scripts/topdown_shared.py push <run id> [--db experiments/<EXP>/tma.db]
 ```
 
 - Label the run when you collect it (`--label experiment=EXP-NNN --label variant=baseline
-  --label git=<target commit> --label platform=<generic arch>`): the labels travel with it, and they
-  are how anyone finds it later.
+  --label row=<bench row> --label git=<target commit> --label node=<generic name>
+  --label platform=<generic arch>`): the labels travel with it, and they are how anyone finds it later.
+- Always set `node` and `platform` yourself. By default topdown fills `node` with the machine's
+  host name, and `platform` too when it finds no cloud instance type; a pushed run is readable by
+  every tenant, and host names do not belong there.
+- Check the run before pushing: every interval needs all four level-1 shares, summing to about
+  100. Another user of the counters on the same machine makes perf drop columns, and topdown then
+  files the value under the wrong category. `topdown export --run-id <id> --db <db> -o run.json`
+  shows the intervals; `topdown query` shows only the averages. Runs cannot be removed from the
+  server.
 - Pushing the same run twice stores it once.
 - `topdown export --run-id <id> -o run.json` writes the document to a file;
   `scripts/topdown_shared.py push-file run.json` pushes one.
@@ -57,6 +65,25 @@ scripts/topdown_shared.py call compare_runs '{"run_id_a": "<id>", "run_id_b": "<
 
 The `topdown-shared` MCP server offers the same tools to the agent, plus `topdown_shared_status`.
 Unconfigured, it offers only that one, which says what is missing.
+
+The list and query tools default to the **last 24 hours, counted from the run's start time**, not
+from when it was pushed. A run that started earlier (a baseline from last week, a run pushed the
+day after it was collected) is left out unless you pass `last_hours`:
+
+```bash
+scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168}'      # the last week
+```
+
+The list returns at most the 20 most recent matching runs and is not separated by tenant, so
+filter by label too (`tenant`, `experiment`, `row`):
+
+```bash
+scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168,"labels":{"tenant":"ffc","experiment":"EXP-NNN","row":"canada"}}'
+```
+
+An empty or short list usually means the window is too small, not that the run is missing. The
+reference baselines in [BASELINES.md](BASELINES.md) are labelled `experiment=baseline-2026-12-02`
+and need `last_hours` once they are more than a day old.
 
 ## Limits
 

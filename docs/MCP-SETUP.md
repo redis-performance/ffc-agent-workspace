@@ -16,8 +16,28 @@ Both agents start them through one launcher, `scripts/mcp-serve.sh`, at pinned v
 
 Start the agent from the repository root: both files name the launcher by a relative path.
 
+Neither agent loads the project servers before you say yes, and neither says so loudly:
+
+- Claude: run `claude` once in the repository and approve the project servers. Until then
+  `claude mcp list` shows them as "Pending approval", and a non-interactive run does not have them.
+- Codex: start `codex` once in the repository and trust the project. Until then `codex mcp list`
+  shows none of them, without an error.
+
+Check before a session, from the repository root: `claude mcp list` or `codex mcp list` should
+name `cpu-perf`, `topdown`, `pyroscope` and `topdown-shared`. A server of the same name in your
+own user configuration takes its place or is reported as a conflict; both commands show which
+command each name runs.
+
 The only prerequisite is [uv](https://docs.astral.sh/uv/). The first start downloads the
-packages; later starts use uv's cache.
+packages; later starts use uv's cache. On a slow connection or a busy machine the first start can
+take longer than an agent waits (Codex gives a server 120 seconds), and the server then looks
+absent. Fill the cache once before starting the agent:
+
+```bash
+uvx --from topdown-profiler==0.3.3 topdown --help >/dev/null
+uvx cpu-perf==0.1.1 --help >/dev/null
+scripts/topdown_shared.py status      # also installs the SDK the two script servers use
+```
 
 ```bash
 scripts/mcp-serve.sh check    # resolved versions and storage, without secrets

@@ -35,6 +35,10 @@ if [[ ! -e "$FF_DIR/include/fast_float/fast_float.h" ]]; then
   exit 1
 fi
 
+# The harness is pinned to a public upstream commit; the ffc wiring is a patch applied and
+# verified here (scripts/harness-prepare.sh). Nothing else may differ.
+"$WORKSPACE/scripts/harness-prepare.sh"
+
 echo "==> Regenerating ffc.h amalgam..."
 make -C "$FFC_DIR" ffc.h
 
