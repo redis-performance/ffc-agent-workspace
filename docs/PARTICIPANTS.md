@@ -107,6 +107,10 @@ should not move. A change inside the noise floor is "not distinguishable": recor
 complete result. Then profile, classify, and write the record; the sections below say how, and
 what to write when the machine does not allow it.
 
+What to measure: the `ffc` row of each dataset (or the first `fastfloat` row, for a fast_float
+change). The harness as a whole is the wrong yardstick; it spends about 3% of its parsing time in
+ffc, the rest in the other parsers it times.
+
 Each result file records the binary's hash, the tag and the pinned core. If two builds give
 binaries whose code is identical, the change did not reach the compiler's output, and no timing
 is needed to reject it:
@@ -179,14 +183,38 @@ are meant to have access.
 
 ## TMA
 
-Every report needs the classification in [TMA-REPORTING.md](TMA-REPORTING.md). Start the
-benchmark pinned to a core, then, while it runs:
+Every report needs the classification in [TMA-REPORTING.md](TMA-REPORTING.md).
+
+One run of the benchmark lasts 1 to 4 seconds, shorter than a collection window, so "start the
+benchmark, then collect" does not work, and neither does a plain `while` loop around it: topdown
+probes for per-process counts for 1.6 s, sees no child process start, falls back to system-wide
+counting and exits with an error. Use the loop script and the start sequence in
+[BASELINES.md](BASELINES.md) ("Collect the same way"); it re-runs the harness under a process the
+collector can follow. The collection itself is:
 
 ```bash
-uvx --from topdown-profiler==0.3.3 topdown collect --process <binary name> --level 1 --duration 10s \
-  --db experiments/<EXP>/tma.db --label experiment=<EXP> --label variant=baseline
+uvx --from topdown-profiler==0.3.3 topdown collect --process ffcloop --level 1 --duration 20s \
+  --db experiments/<EXP>/tma.db --label experiment=<EXP> --label variant=baseline --label row=<dataset> \
+  --label git=<ffc short sha> --label node=<generic name> --label platform=<generic arch>
 uvx --from topdown-profiler==0.3.3 topdown query --run-id <run id> --db experiments/<EXP>/tma.db
 ```
+
+- **Always pass `--label node=` and `--label platform=`** with neutral names (`laptop`,
+  `x86_64-meteorlake`). Without them topdown writes the machine's host name into the run, and a
+  pushed run is visible to everyone who can read the shared server.
+- **Check the run before you trust or push it.** Every interval must have all four level-1 shares,
+  and they must sum to about 100. When someone else on the machine is using the counters (another
+  `perf stat --topdown -a`, for one), perf drops columns and topdown files the remaining value
+  under the wrong category; `topdown query` shows only averages and hides it. Export the run and
+  look: `uvx --from topdown-profiler==0.3.3 topdown export --run-id <run id> --db
+  experiments/<EXP>/tma.db -o run.json`, then every `timestamp` in `samples` must carry all four
+  metric names. Discard a run that fails; do not push it.
+- **Know what the shares describe.** They are of the whole harness process, which times strtod,
+  abseil, fast_float, ffc and others in turn. ffc is about 3% of the harness's parsing time on
+  each dataset, so a change to ffc alone barely moves them. Take ffc's own result from the `ffc`
+  row the benchmark prints; use TMA to describe the workload and to check your capture against
+  the reference, and say so in the report. The same holds for a sampling profile of the harness:
+  read the ffc symbols' share, not the total.
 
 The `topdown` MCP server offers the same as `collect_topdown`, `list_profiling_runs` and
 `query_bottlenecks`. ARM Linux reports level 1 only.
@@ -228,12 +256,15 @@ scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168}'
 - The list and query tools look back **24 hours by default, counted from the run's start time**.
   A run collected earlier, such as a baseline, is not shown unless you pass `last_hours`, as in
   `'{"last_hours":168}'` for a week. An empty list usually means the window is too short.
+- The list returns at most the 20 most recent matches, from every tenant and workspace together.
+  Filter by label as well: `'{"last_hours":168,"labels":{"tenant":"ffc","experiment":"EXP-XY-01","row":"canada"}}'`.
 - Reference TMA baselines for this workspace are described in [BASELINES.md](BASELINES.md). They
   carry the label `experiment=baseline-2026-12-02`. They were taken on other machines: use them
   to see what a complete classification looks like, not as the baseline of your experiment.
 - Everyone reads everyone's runs. Label yours when you collect them
-  (`--label experiment=EXP-<initials>-01 --label variant=baseline`), and select by run id, not by
-  "the latest run with these labels".
+  (`--label experiment=EXP-<initials>-01 --label variant=baseline --label row=<dataset>`, with the
+  neutral `node` and `platform` labels from the TMA section), and select by run id, not by "the
+  latest run with these labels".
 - You can push only what you collected. With no counter access there is nothing to push; reading
   still works.
 

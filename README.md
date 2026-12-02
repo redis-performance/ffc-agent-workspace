@@ -211,6 +211,7 @@ scripts/
 
 Not a maintainer? [docs/PARTICIPANTS.md](docs/PARTICIPANTS.md) has the same loop for a machine
 of your own, with the noise floor, the correctness gate and what to do without `perf` access.
+[docs/BASELINES.md](docs/BASELINES.md) has reference TMA runs to compare against.
 
 ```bash
 git clone --recurse-submodules https://github.com/redis-performance/ffc-agent-workspace.git
