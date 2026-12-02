@@ -21,7 +21,7 @@ about speed; the timed benchmark protocol does that ([TMA-REPORTING.md](TMA-REPO
 | Workspace commit | `7d33163` |
 | ffc commit | `ff899f5` |
 | fast_float commit | `46b2fba` |
-| Harness commit (`simple_fastfloat_benchmark`) | `228c224`, the commit the workspace pins. It is not on the harness's public remote yet ([PARTICIPANTS.md](PARTICIPANTS.md)) |
+| Harness commit (`simple_fastfloat_benchmark`) | The tree of `228c224`. A fresh clone gets the same tree from the public commit `a28e2c4` plus `patches/simple_fastfloat_benchmark-ffc.patch`; `scripts/harness-prepare.sh` applies the patch and checks the tree hash |
 | Build | `scripts/build-bench.sh` with the default toolchain: CMake `Release`, `-march=native -DFFC_ROUNDS_TO_NEAREST -O3 -DNDEBUG -std=gnu++17`, `ENABLE_FFC` on |
 | Pinning | `taskset -c 90`; the core was idle before every run |
 | Window | 20 one-second intervals (21 for `mesh`) over a loop that re-runs the harness binary; see below |
