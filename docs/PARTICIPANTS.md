@@ -239,19 +239,19 @@ scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168}'
 
 ## What to hand in
 
-One experiment folder, `experiments/EXP-<your initials>-01/`, holding:
+Two things, in your fork or private copy:
 
-- `REPORT.md`, written from [`experiments/TEMPLATE.md`](../experiments/TEMPLATE.md): the
-  hypothesis, the exact commands, the machine, the baseline, the run count, the A/A noise floor,
-  the result table, the profile and TMA (or `unavailable` with the reason), the cpu-perf
-  consultation ([PERFORMANCE-MCP.md](PERFORMANCE-MCP.md)), the decision and the paths you
-  rejected. The template's selection and implementation tables describe the maintainers'
-  multi-agent pipeline; with one agent, write "single agent" there and name it;
-- `bench-results/`, as written by `scripts/run-bench.sh`, and any refused or raw profile output.
-
-Then add a short entry at the top of the list in `experiments/EXPERIMENTS.md` (newest first): the
-identifier, the date, the title, the verdict and a link to the report. That entry is the verdict
-in the experiment log.
+- **An entry in `experiments/EXPERIMENTS.md`**, added at the top of the list (newest first) and
+  written from [`experiments/TEMPLATE.md`](../experiments/TEMPLATE.md), as the maintainers'
+  entries are. It carries the hypothesis, the exact commands, the machine, the baseline, the run
+  count, the A/A noise floor, the result table, the profile and TMA (or `unavailable` with the
+  reason), the cpu-perf consultation ([PERFORMANCE-MCP.md](PERFORMANCE-MCP.md)), the decision and
+  the paths you rejected. The template's selection and implementation tables describe the
+  maintainers' multi-agent pipeline; with one agent, write "single agent" there and name it.
+  This entry is the verdict in the experiment log.
+- **The folder `experiments/EXP-<your initials>-01/`** with the evidence the entry links to:
+  `bench-results/` as written by `scripts/run-bench.sh`, the `scripts/bench-compare.py` output,
+  and any raw or refused profile output.
 
 The maintainers number their experiments `EXP-001`, `EXP-002`, and so on; never take a number
 from that series, and never reuse `EXP-000`. `EXP-<your initials>-01` cannot collide with it. If

@@ -13,6 +13,7 @@ set -euo pipefail
 #   COMPILER=gcc|clang   pick the matching build tree (build-gcc / build-clang)
 #   PIN_CPU=N        core to pin to (default 3; empty disables pinning)
 #   USE_SUDO=0       never run the benchmark through sudo
+#   HOST_LABEL=name  generic machine label for the result header; the real host name is never written
 #   BENCH_BIN=PATH   time this binary instead of the build tree's (a saved copy of the
 #                    baseline binary, so baseline and candidate runs can alternate)
 #   TAG=name         appended to the result file name and recorded in it (baseline, candidate, aa)
@@ -41,7 +42,9 @@ fi
 
 # --- provenance ---
 ARCH="$(uname -m)"
-HOSTN="$(uname -n)"
+# Result files are committed to a public repository, where host names do not belong
+# (docs/MCP-SETUP.md). HOST_LABEL names the machine generically, e.g. "laptop" or "metal-x86".
+HOSTN="${HOST_LABEL:-not recorded}"
 CPU="$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | xargs || true)"
 [[ -z "$CPU" ]] && CPU="$(grep -m1 -iE 'cpu( part|model)' /proc/cpuinfo | cut -d: -f2 | xargs || echo unknown)"
 FFC_SHA="$(git -C "$WORKSPACE/ffc" rev-parse --short HEAD 2>/dev/null || echo '?')"
