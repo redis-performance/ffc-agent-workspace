@@ -11,6 +11,11 @@ set -euo pipefail
 # Env:
 #   EXP=EXP-NNN      destination experiment folder (default EXP-000)
 #   COMPILER=gcc|clang   pick the matching build tree (build-gcc / build-clang)
+#   PIN_CPU=N        core to pin to (default 3; empty disables pinning)
+#   USE_SUDO=0       never run the benchmark through sudo
+#   BENCH_BIN=PATH   time this binary instead of the build tree's (a saved copy of the
+#                    baseline binary, so baseline and candidate runs can alternate)
+#   TAG=name         appended to the result file name and recorded in it (baseline, candidate, aa)
 #
 # Scoreboard note: each dataset prints TWO `fastfloat` rows. The CANONICAL one
 # (apples-to-apples vs ffc) is the FIRST — findmax_fastfloat<char>, from_chars
@@ -19,7 +24,8 @@ set -euo pipefail
 
 WORKSPACE="$(cd "$(dirname "$0")/.." && pwd)"
 COMPILER="${COMPILER:-}"
-BENCH="$WORKSPACE/simple_fastfloat_benchmark/build${COMPILER:+/$COMPILER}/benchmarks/benchmark"
+BENCH="${BENCH_BIN:-$WORKSPACE/simple_fastfloat_benchmark/build${COMPILER:+/$COMPILER}/benchmarks/benchmark}"
+TAG="${TAG:-}"
 DATA="$WORKSPACE/simple_fastfloat_benchmark/data"
 TIMESTAMP="$(date +%Y%m%d-%H%M%S)"
 EXP="${EXP:-EXP-000}"
@@ -49,13 +55,19 @@ else
   CC_VER="default"
 fi
 
+# The harness is the referee: refuse to time a harness that differs from its accepted state.
+"$WORKSPACE/scripts/harness-prepare.sh" --check >&2
+
+# sudo is never required. It is used only when it needs no password, because the benchmark
+# then also reports instructions and cycles; USE_SUDO=0 turns that off. Without counter
+# access the MB/s and Mfloat/s rows are unaffected.
 RUN_CMD=""
-if command -v sudo &>/dev/null && sudo -n true 2>/dev/null; then
+if [[ "${USE_SUDO:-1}" != "0" ]] && command -v sudo &>/dev/null && sudo -n true 2>/dev/null; then
   RUN_CMD="sudo"
 fi
 # Pin to an isolated core for stable numbers on noisy/shared boxes (e.g. the local
 # x86 laptop swings ±25% unpinned, ±0.3% pinned). Set PIN_CPU= to disable.
-PIN_CPU="${PIN_CPU:-3}"
+PIN_CPU="${PIN_CPU-3}"
 if [[ -n "$PIN_CPU" ]] && command -v taskset &>/dev/null; then
   RUN_CMD="$RUN_CMD taskset -c $PIN_CPU"
 fi
@@ -64,14 +76,17 @@ run() {
   local label="$1"; shift
   echo ""
   echo "===== $label ====="
+  # The rows of a dataset appear together when it finishes; say so on stderr meanwhile.
+  echo "    [$(date +%H:%M:%S)] running $label: no output until it finishes (under a minute on an idle core)" >&2
   $RUN_CMD "$BENCH" "$@" | grep -E "^(#|model:|volume|ASCII|ffc|fastfloat|strtod|abseil)" || true
 }
 
-OUTPUT_FILE="$OUT_DIR/$TIMESTAMP${COMPILER:+-$COMPILER}-$ARCH.txt"
+OUTPUT_FILE="$OUT_DIR/$TIMESTAMP${COMPILER:+-$COMPILER}-$ARCH${TAG:+-$TAG}.txt"
 {
   echo "# ffc-agent-workspace RACE benchmark — $TIMESTAMP"
   echo "# host: $HOSTN  arch: $ARCH  cpu: $CPU"
   echo "# compiler: ${COMPILER:-default} ($CC_VER)"
+  echo "# binary: ${BENCH#"$WORKSPACE"/}  sha256: $(sha256sum "$BENCH" | cut -c1-16)  tag: ${TAG:-none}  pinned: ${PIN_CPU:-no}"
   echo "# ffc-commit: $FFC_SHA"
   echo "# fast_float-commit: $FF_SHA   fast_float-base(upstream/main): $FF_BASE"
   echo "# canonical row = FIRST 'fastfloat' per section (char from_chars->double), paired with 'ffc'"
