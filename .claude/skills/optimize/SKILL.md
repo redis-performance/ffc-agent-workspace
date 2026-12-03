@@ -17,6 +17,9 @@ You are the coordinator. You never write a proposal and you never vote.
   `EXP-000`. `export EXP=<name>` and `mkdir -p experiments/$EXP/population`.
 - Use the `cpu-perf` MCP server as `AGENTS.md` requires (`library_status`, then `ask` with the
   real question) and note the calls for the record. If it is unavailable, record the failure.
+- In a non-interactive run (`codex exec`) only the `cpu-perf` tools can be called; the other MCP
+  servers' tools need an approval nobody can give there. Use `scripts/topdown_shared.py`,
+  `scripts/pyroscope.py` and the `topdown` command line instead (`docs/MCP-SETUP.md`).
 - Record the machine: CPU model, architecture, compiler version, the pinned core, `uptime`,
   the frequency governor, and `cat /proc/sys/kernel/perf_event_paranoid`.
 

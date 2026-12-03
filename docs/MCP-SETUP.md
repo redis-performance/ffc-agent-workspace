@@ -23,6 +23,15 @@ Neither agent loads the project servers before you say yes, and neither says so 
 - Codex: start `codex` once in the repository and trust the project. Until then `codex mcp list`
   shows none of them, without an error.
 
+**Non-interactive runs.** `codex exec` cannot ask for approval, so it refuses every MCP tool
+that its server does not mark as read-only: "MCP tool call requires approval, but approval
+policy is never". Measured with Codex 0.172.0 on 2026-12-03: the `cpu-perf` tools work in
+`codex exec`; the `topdown`, `topdown-shared` and `pyroscope` servers start, but their tools are
+refused. This repository does not pre-approve tools for you. In a non-interactive run, use the
+command-line forms, which need no MCP approval: `uvx --from topdown-profiler==0.3.3 topdown …`,
+`scripts/topdown_shared.py …` and `scripts/pyroscope.py …`. In an interactive session, Codex
+asks and you answer.
+
 Check before a session, from the repository root: `claude mcp list` or `codex mcp list` should
 name `cpu-perf`, `topdown`, `pyroscope` and `topdown-shared`. A server of the same name in your
 own user configuration takes its place or is reported as a conflict; both commands show which
