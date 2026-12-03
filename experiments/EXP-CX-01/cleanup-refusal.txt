@@ -1,0 +1,4 @@
+Requested cleanup command: rm -rf -- simple_fastfloat_benchmark/build ffc/out
+Tool refusal before execution: rm -f style commands are not permitted. Use a safer approach.
+No alternate deletion was attempted per the run instructions. The benchmark build directory was never created. ffc/out remains.
+Source restoration was executed separately and both submodule diffs were empty afterward.

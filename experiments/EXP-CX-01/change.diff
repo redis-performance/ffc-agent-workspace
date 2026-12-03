@@ -1,0 +1,93 @@
+diff --git a/src/digit_comparison.h b/src/digit_comparison.h
+index 4632fba..9a48fe9 100644
+--- a/src/digit_comparison.h
++++ b/src/digit_comparison.h
+@@ -343,8 +343,10 @@ void ffc_round_up_bigint(ffc_bigint *big, size_t *count) {
+ 
+ // parse the significant digits into a big integer
+ ffc_internal ffc_inline
+-void ffc_parse_mantissa(ffc_bigint *result, ffc_parsed num,
+-               size_t max_digits, size_t *const digits) {
++void ffc_parse_mantissa(ffc_bigint *result,
++                        char *int_part_start, size_t int_part_len,
++                        char *fraction_part_start, size_t fraction_part_len,
++                        size_t max_digits, size_t *const digits) {
+   // try to minimize the number of big integer and scalar multiplication.
+   // therefore, try to parse 8 digits at a time, and multiply by the largest
+   // scalar value (9 or 19 digits) for each step.
+@@ -358,8 +360,8 @@ void ffc_parse_mantissa(ffc_bigint *result, ffc_parsed num,
+ #endif
+ 
+   // process all integer digits.
+-  char *p = num.int_part_start;
+-  char *pend = p + num.int_part_len;
++  char *p = int_part_start;
++  char *pend = p + int_part_len;
+   ffc_skip_zeros(&p, pend, 1);
+   // process all digits, in increments of step per loop
+   while (p != pend) {
+@@ -374,8 +376,8 @@ void ffc_parse_mantissa(ffc_bigint *result, ffc_parsed num,
+       // add the temporary value, then check if we've truncated any digits
+       ffc_add_native(result, (ffc_bigint_limb)(ffc_powers_of_ten_uint64[counter]), value);
+       bool truncated = ffc_is_truncated(p, pend, 1);
+-      if (num.fraction_part_start != NULL) {
+-        truncated |= ffc_is_truncated(num.fraction_part_start, num.fraction_part_start + num.fraction_part_len, 1);
++      if (fraction_part_start != NULL) {
++        truncated |= ffc_is_truncated(fraction_part_start, fraction_part_start + fraction_part_len, 1);
+       }
+       if (truncated) {
+         ffc_round_up_bigint(result, digits);
+@@ -389,9 +391,9 @@ void ffc_parse_mantissa(ffc_bigint *result, ffc_parsed num,
+   }
+ 
+   // add our fraction digits, if they're available.
+-  if (num.fraction_part_start != NULL) {
+-    p = num.fraction_part_start;
+-    pend = p + num.fraction_part_len;
++  if (fraction_part_start != NULL) {
++    p = fraction_part_start;
++    pend = p + fraction_part_len;
+     if (*digits == 0) {
+       ffc_skip_zeros(&p, pend, 1);
+     }
+@@ -497,17 +499,21 @@ ffc_adjusted_mantissa ffc_negative_digit_comp(
+ // the actual digits. we then compare the big integer representations
+ // of both, and use that to direct rounding.
+ ffc_internal
+-ffc_adjusted_mantissa ffc_digit_comp(ffc_parsed num, ffc_adjusted_mantissa am, ffc_value_kind vk) {
++ffc_adjusted_mantissa ffc_digit_comp(uint64_t mantissa, int64_t parsed_exponent,
++                                     char *int_part_start, size_t int_part_len,
++                                     char *fraction_part_start, size_t fraction_part_len,
++                                     ffc_adjusted_mantissa am, ffc_value_kind vk) {
+   ffc_debug("digit_comp\n");
+   // remove the invalid exponent bias
+   am.power2 -= FFC_INVALID_AM_BIAS;
+ 
+   int32_t sci_exp =
+-      ffc_scientific_exponent(num.mantissa, (int32_t)(num.exponent));
++      ffc_scientific_exponent(mantissa, (int32_t)(parsed_exponent));
+   size_t max_digits = ffc_const(vk, MAX_DIGITS);
+   size_t digits = 0;
+   ffc_bigint bigmant = ffc_bigint_empty();
+-  ffc_parse_mantissa(&bigmant, num, max_digits, &digits);
++  ffc_parse_mantissa(&bigmant, int_part_start, int_part_len,
++                     fraction_part_start, fraction_part_len, max_digits, &digits);
+   // can't underflow, since digits is at most max_digits.
+   int32_t exponent = sci_exp + 1 - (int32_t)(digits);
+   if (exponent >= 0) {
+diff --git a/src/ffc.h b/src/ffc.h
+index d13c12a..17905c0 100644
+--- a/src/ffc.h
++++ b/src/ffc.h
+@@ -331,7 +331,10 @@ ffc_result ffc_from_chars_advanced(ffc_parsed const pns, ffc_value* value, ffc_v
+   // and we have an invalid power (am.power2 < 0), then we need to go the long
+   // way around again. This is very uncommon.
+   if (am.power2 < 0) {
+-    am = ffc_digit_comp(pns, am, vk);
++    am = ffc_digit_comp(pns.mantissa, pns.exponent,
++                        pns.int_part_start, pns.int_part_len,
++                        pns.fraction_part_start, pns.fraction_part_len,
++                        am, vk);
+   }
+   ffc_debug("am post mantissa: %llu\n", am.mantissa);
+   ffc_debug("am post power2:   %d\n", am.power2);

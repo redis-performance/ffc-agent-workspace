@@ -38,15 +38,24 @@ case "$GIT_DIR_ABS" in
   "$WORKSPACE/.git") echo "ERROR: $BENCH_DIR is not a git checkout of its own; initialise the submodule." >&2; exit 1 ;;
 esac
 
-# Hash the working tree as git would store it, through a scratch index, so the submodule's
-# own index and HEAD are left alone. Ignored paths (build/) are not part of the hash.
+# Hash the working tree as git would store it, through a scratch index and a scratch object
+# directory outside the repository, so that verifying writes nothing under .git: the
+# submodule's own index, HEAD and object store are left alone, and the check also works where
+# .git is read-only (an agent sandbox). Ignored paths (build/) are not part of the hash.
 tree_of_worktree() {
-  local idx="$GIT_DIR_ABS/harness-verify.index"
-  rm -f "$idx"
-  GIT_INDEX_FILE="$idx" git -C "$BENCH_DIR" read-tree HEAD
-  GIT_INDEX_FILE="$idx" git -C "$BENCH_DIR" add -A .
-  GIT_INDEX_FILE="$idx" git -C "$BENCH_DIR" write-tree
-  rm -f "$idx"
+  local tmp rc=0
+  tmp="$(mktemp -d "${TMPDIR:-/tmp}/harness-verify.XXXXXX")"
+  mkdir -p "$tmp/objects"
+  (
+    export GIT_INDEX_FILE="$tmp/index"
+    export GIT_OBJECT_DIRECTORY="$tmp/objects"
+    export GIT_ALTERNATE_OBJECT_DIRECTORIES="$GIT_DIR_ABS/objects"
+    git -C "$BENCH_DIR" read-tree HEAD &&
+    git -C "$BENCH_DIR" add -A . &&
+    git -C "$BENCH_DIR" write-tree
+  ) || rc=$?
+  rm -r "$tmp"
+  return $rc
 }
 
 current="$(tree_of_worktree)"

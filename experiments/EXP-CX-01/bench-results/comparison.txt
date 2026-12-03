@@ -1,0 +1,9 @@
+baseline 3 runs, candidate 3 runs; medians in MB/s
+dataset        parser      baseline  candidate  change %  floor %  verdict
+random [0,1]   fastfloat     1618.8     1446.8     -10.6      8.3  outside the noise floor
+random [0,1]   ffc           1414.5     1405.5      -0.6     18.6  not distinguishable
+canada.txt     fastfloat     1238.2     1259.1      +1.7     43.8  not distinguishable
+canada.txt     ffc           1017.1     1218.0     +19.8     19.0  outside the noise floor
+mesh.txt       fastfloat      808.7     1037.1     +28.2     40.9  not distinguishable
+mesh.txt       ffc           1155.8     1210.4      +4.7     29.6  not distinguishable
+Only the row of the parser you changed is the result; the other parser is the control.

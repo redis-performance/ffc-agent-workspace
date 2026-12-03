@@ -1,0 +1,100 @@
+==> harness: applied patches/simple_fastfloat_benchmark-ffc.patch
+==> harness: verified (tree 964f59e147c203c89d79a1a0d576c265bdf30d8a)
+==> Regenerating ffc.h amalgam...
+make: Entering directory './ffc'
+make: 'ffc.h' is up to date.
+make: Leaving directory './ffc'
+==> Configuring benchmark (COMPILER=default)
+    FFC_DIR=./ffc
+    fast_float (mutable) <- ./fast_float
+-- ffc: enabled (FFC_DIR=./ffc)
+-- Build files have been written to: ./simple_fastfloat_benchmark/build
+==> Building...
+[  0%] Building CXX object _deps/doubleconversion-build/CMakeFiles/double-conversion.dir/double-conversion/bignum.cc.o
+[  0%] Building CXX object _deps/abseil-build/absl/base/CMakeFiles/log_severity.dir/log_severity.cc.o
+[  5%] Building CXX object _deps/doubleconversion-build/CMakeFiles/double-conversion.dir/double-conversion/cached-powers.cc.o
+[  5%] Building CXX object _deps/doubleconversion-build/CMakeFiles/double-conversion.dir/double-conversion/bignum-dtoa.cc.o
+[ 10%] Building CXX object _deps/abseil-build/absl/numeric/CMakeFiles/int128.dir/int128.cc.o
+[ 10%] Building CXX object _deps/abseil-build/absl/base/CMakeFiles/spinlock_wait.dir/internal/spinlock_wait.cc.o
+[ 10%] Building CXX object _deps/doubleconversion-build/CMakeFiles/double-conversion.dir/double-conversion/diy-fp.cc.o
+[ 15%] Building CXX object _deps/doubleconversion-build/CMakeFiles/double-conversion.dir/double-conversion/fast-dtoa.cc.o
+[ 15%] Building CXX object _deps/doubleconversion-build/CMakeFiles/double-conversion.dir/double-conversion/double-conversion.cc.o
+[ 15%] Building CXX object _deps/doubleconversion-build/CMakeFiles/double-conversion.dir/double-conversion/fixed-dtoa.cc.o
+[ 21%] Building CXX object _deps/doubleconversion-build/CMakeFiles/double-conversion.dir/double-conversion/strtod.cc.o
+[ 26%] Linking CXX static library libabsl_spinlock_wait.a
+[ 26%] Built target spinlock_wait
+[ 31%] Linking CXX static library libabsl_log_severity.a
+[ 31%] Built target log_severity
+[ 36%] Building CXX object _deps/abseil-build/absl/base/CMakeFiles/raw_logging_internal.dir/internal/raw_logging.cc.o
+[ 36%] Linking CXX static library libabsl_raw_logging_internal.a
+[ 36%] Linking CXX static library libabsl_int128.a
+[ 36%] Built target raw_logging_internal
+[ 36%] Built target int128
+[ 36%] Building CXX object _deps/abseil-build/absl/base/CMakeFiles/base.dir/internal/cycleclock.cc.o
+[ 42%] Building CXX object _deps/abseil-build/absl/base/CMakeFiles/base.dir/internal/spinlock.cc.o
+[ 42%] Building CXX object _deps/abseil-build/absl/base/CMakeFiles/base.dir/internal/sysinfo.cc.o
+[ 42%] Building CXX object _deps/abseil-build/absl/base/CMakeFiles/throw_delegate.dir/internal/throw_delegate.cc.o
+[ 42%] Building CXX object _deps/abseil-build/absl/base/CMakeFiles/base.dir/internal/thread_identity.cc.o
+[ 47%] Building CXX object _deps/abseil-build/absl/base/CMakeFiles/base.dir/internal/unscaledcycleclock.cc.o
+[ 47%] Linking CXX static library libabsl_throw_delegate.a
+[ 47%] Built target throw_delegate
+[ 47%] Linking CXX static library libabsl_base.a
+[ 47%] Built target base
+[ 52%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings_internal.dir/internal/ostringstream.cc.o
+[ 52%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/string_view.dir/string_view.cc.o
+[ 52%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings_internal.dir/internal/escaping.cc.o
+[ 57%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings_internal.dir/internal/utf8.cc.o
+[ 57%] Linking CXX static library libdouble-conversion.a
+[ 57%] Built target double-conversion
+[ 57%] Linking CXX static library libabsl_string_view.a
+[ 57%] Built target string_view
+[ 63%] Linking CXX static library libabsl_strings_internal.a
+[ 63%] Built target strings_internal
+[ 63%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/ascii.cc.o
+[ 68%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/charconv.cc.o
+[ 73%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/escaping.cc.o
+[ 73%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/internal/charconv_bigint.cc.o
+[ 73%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/internal/charconv_parse.cc.o
+[ 73%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/internal/damerau_levenshtein_distance.cc.o
+[ 78%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/internal/memutil.cc.o
+[ 78%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/internal/stringify_sink.cc.o
+[ 84%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/match.cc.o
+[ 84%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/numbers.cc.o
+[ 84%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/str_cat.cc.o
+[ 89%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/substitute.cc.o
+[ 94%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/str_replace.cc.o
+[ 94%] Building CXX object _deps/abseil-build/absl/strings/CMakeFiles/strings.dir/str_split.cc.o
+[ 94%] Linking CXX static library libabsl_strings.a
+[ 94%] Built target strings
+[100%] Building CXX object benchmarks/CMakeFiles/benchmark.dir/benchmark.cpp.o
+[100%] Building CXX object benchmarks/CMakeFiles/benchmark.dir/to_chars.cpp.o
+In file included from ./simple_fastfloat_benchmark/benchmarks/benchmark.cpp:32:
+./simple_fastfloat_benchmark/benchmarks/dtoa.c:226:9: warning: ‘assert’ redefined
+  226 | #define assert(x) /*nothing*/
+      |         ^~~~~~
+In file included from /usr/include/c++/15/cassert:46,
+                 from ./simple_fastfloat_benchmark/build/_deps/doubleconversion-src/double-conversion/utils.h:34,
+                 from ./simple_fastfloat_benchmark/build/_deps/doubleconversion-src/double-conversion/diy-fp.h:31,
+                 from ./simple_fastfloat_benchmark/build/_deps/doubleconversion-src/double-conversion/ieee.h:31,
+                 from ./simple_fastfloat_benchmark/benchmarks/benchmark.cpp:23:
+/usr/include/assert.h:77:11: note: this is the location of the previous definition
+   77 | #  define assert(expr)          (__ASSERT_VOID_CAST (0))
+      |           ^~~~~~
+[100%] Linking CXX executable benchmark
+[100%] Built target benchmark
+[  5%] Built target spinlock_wait
+[ 11%] Built target log_severity
+[ 17%] Built target int128
+[ 23%] Built target raw_logging_internal
+[ 23%] Built target throw_delegate
+[ 35%] Built target base
+[ 47%] Built target strings_internal
+[ 52%] Built target string_view
+[ 88%] Built target strings
+[ 94%] Building CXX object benchmarks/CMakeFiles/benchmark32.dir/benchmark32.cpp.o
+[ 94%] Building CXX object benchmarks/CMakeFiles/benchmark32.dir/to_chars.cpp.o
+[100%] Linking CXX executable benchmark32
+[100%] Built target benchmark32
+==> Done. Binaries:
+    ./simple_fastfloat_benchmark/build/benchmarks/benchmark
+    ./simple_fastfloat_benchmark/build/benchmarks/benchmark32

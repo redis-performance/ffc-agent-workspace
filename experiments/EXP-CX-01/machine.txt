@@ -1,0 +1,10 @@
+Architecture:                            x86_64
+Model name:                              Intel(R) Core(TM) Ultra 7 155U
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+ 01:42:20 up 7 days,  8:31,  1 user,  load average: 3.57, 4.78, 4.40
+powersave
+4
+c6ac19c55134ef0c0375ef4edf6932c0e3637f1c
+ff899f5f875d96aa42f26d28ade655cc92f7ef83
+46b2fbaabb3debf336d27e57f97e1eb59c7c41fb
+a28e2c497a2896d50b72963fc048223cc8f03a0d

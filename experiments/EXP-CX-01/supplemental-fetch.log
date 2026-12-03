@@ -1,0 +1,5 @@
+make: Entering directory './ffc'
+git clone --depth 1 https://github.com/fastfloat/supplemental_test_files.git out/supplemental_test_files
+Cloning into 'out/supplemental_test_files'...
+Updating files:  80% (12/15)Updating files:  86% (13/15)Updating files:  93% (14/15)Updating files: 100% (15/15)Updating files: 100% (15/15), done.
+make: Leaving directory './ffc'

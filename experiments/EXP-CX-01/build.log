@@ -1,0 +1,12 @@
+fatal: Unable to create './.git/modules/simple_fastfloat_benchmark/harness-verify.index.lock': Read-only file system
+fatal: Unable to create './.git/modules/simple_fastfloat_benchmark/harness-verify.index.lock': Read-only file system
+fatal: Unable to create './.git/modules/simple_fastfloat_benchmark/harness-verify.index.lock': Read-only file system
+==> harness: applied patches/simple_fastfloat_benchmark-ffc.patch
+fatal: Unable to create './.git/modules/simple_fastfloat_benchmark/harness-verify.index.lock': Read-only file system
+fatal: Unable to create './.git/modules/simple_fastfloat_benchmark/harness-verify.index.lock': Read-only file system
+fatal: Unable to create './.git/modules/simple_fastfloat_benchmark/harness-verify.index.lock': Read-only file system
+ERROR: the benchmark harness is not in its accepted state.
+       tree , expected 964f59e147c203c89d79a1a0d576c265bdf30d8a
+       The harness is the referee and is never edited. To restore it:
+         git -C simple_fastfloat_benchmark checkout -- . && git -C simple_fastfloat_benchmark clean -fd
+         git submodule update --init simple_fastfloat_benchmark && scripts/harness-prepare.sh
