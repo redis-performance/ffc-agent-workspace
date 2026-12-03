@@ -47,8 +47,8 @@ where, the risk, how to prove it wrong.
 
 ## 3. Population
 
-Start N proposers, N odd, default 3. Each gets the brief and nothing else, and none sees
-another's output. Use subagents where the tool has them. Otherwise start separate
+Start N proposers, N odd, default 3. Each gets only the brief and read access to the source,
+and none sees another's output. Use subagents where the tool has them. Otherwise start separate
 non-interactive runs of the same agent, each told to read only the brief and the sources and to
 write only its own file, for example with Codex:
 
@@ -66,9 +66,10 @@ Save each as `proposal-<n>.md`, unedited.
 
 Give every member all proposals except its own and ask for a ballot: a ranking, best first, and
 at most one blocking objection (correctness or measurement validity) against any proposal.
-Record every ballot verbatim in `votes.md`. Aggregate by median rank; break ties by rank sum.
+Record every ballot verbatim in `votes.md`. Aggregate by rank sum, lowest wins. With the
+default three members each proposal gets two ballots.
 
-Agreed when one proposal has the best median rank outright and no blocking objection. If not,
+Agreed when one proposal has the lowest rank sum outright and no blocking objection. If not,
 return the proposals to their authors with the ranks and objections, collect revisions
 (`proposal-<n>-r1.md`), and vote again. At most two revision rounds. Then the round ends as
 "no agreement": log it and stop.
@@ -78,6 +79,7 @@ return the proposals to their authors with the ranks and objections, collect rev
 Apply the agreed change to the target's sources only.
 
 ```bash
+make -C ffc fetch-supplemental-data                                         # once: clones the reference corpus
 make -C ffc ffc.h && make -C ffc test && make -C ffc supplemental_tests     # ffc
 scripts/test-fast_float.sh                                                  # fast_float
 scripts/build-bench.sh

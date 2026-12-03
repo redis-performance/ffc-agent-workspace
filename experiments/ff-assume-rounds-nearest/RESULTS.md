@@ -21,12 +21,12 @@ the rounding mode.)
 | mesh | +2.7% | +2.6% |
 | canada | +1.7% | +1.4% |
 
-*C++17 random inflated by spr/clx1 contention outliers; C++20 random is −1%.
+*C++17 random inflated by emerald-rapids/cascade-lake-a contention outliers; C++20 random is −1%.
 
 **Decision: PARK.** Real but marginal. random uses Eisel-Lemire (mantissa >
 max_mantissa_fast_path), not the Clinger fast path, so there's no probe to elide
 there — only mesh/canada (fast-path) see ~+1.5–2.6%, with per-cell noise (incl.
-icx2 mesh −2.6%). Below the clean accept bar (≥+2% AND no >1% regression AND
+ice-lake mesh −2.6%). Below the clean accept bar (≥+2% AND no >1% regression AND
 stable). The probe is too cheap relative to digit scanning to matter much.
 
 **If revisited:** zero-risk opt-in; could still be an upstream PR for parity with

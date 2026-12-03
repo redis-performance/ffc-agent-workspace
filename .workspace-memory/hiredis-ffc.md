@@ -32,8 +32,7 @@ default RESP3 double parser (strtod fallback via `-DHIREDIS_FLOAT_STRTOD`), vend
 MIT. Validated: 3M-value strtod-parity bit-identical; ~7–10× faster (x86+ARM) for the first prototype, which skipped the copy; about 4× for the
 merged change, which keeps it; locale bug
 fixed; in-tree tests green under both builds. Branch `ffc-double-parser` @ `f19c4b5` on
-`fcostaoliveira/hiredis`. Opened via `GH_TOKEN= GITHUB_TOKEN= gh pr create` (PAT can't open
-upstream PRs). Merged 2026-06-02.
+`fcostaoliveira/hiredis`. Merged 2026-06-02.
 
 **Full plan + milestones (H0–H7, all done) + results + log**: `experiments/HIREDIS-FFC.md`
 — the single source of truth for this effort.

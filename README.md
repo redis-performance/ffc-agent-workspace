@@ -91,6 +91,9 @@ machines. The full history, with every round, is in [experiments/RACE.md](experi
 ### Most recent: x86, 2026-07-03, at the current pins
 
 ffc `ff899f5`, fast_float `46b2fba`; GCC, pinned core, median of 7 interleaved runs, MB/s.
+The two columns come from different binaries of the same session: the fast_float number is
+from the binary built with EXP-062 and EXP-063, the ffc number from the binary built without
+them (ffc is identical in both).
 
 | Machine | Dataset | ffc | fast_float | Leader |
 |---|---|---:|---:|---|

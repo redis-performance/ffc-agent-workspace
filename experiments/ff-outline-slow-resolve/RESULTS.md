@@ -34,7 +34,7 @@ under BOTH gcc and clang; unit + supplemental pass; full 2^32 exhaustive all-ok.
 | Cascade Lake / Clang | +0.0% | -0.0% | -0.0% (baseline) |
 | Graviton4 / Clang    | +9.0%* | +0.6% | +0.0% (baseline) |
 
-TMA: icx2 mesh frontend-bound 13.3% -> 10.9%. *ARM Clang random +9% is clang-side
+TMA: ice-lake mesh frontend-bound 13.3% -> 10.9%. *ARM Clang random +9% is clang-side
 variance (clang uses the unchanged baseline form); no regression on any cell.
 
 **Decision: ACCEPT.** Clean GCC win (+3-15%, all gcc cells positive, no
