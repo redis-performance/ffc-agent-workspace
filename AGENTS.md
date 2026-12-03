@@ -62,15 +62,16 @@ This section is the only definition of the loop and of the accept rule. Other fi
    numbers, the measured A/A noise floor, constraints, what the experiment log already tried),
    starts the population, tallies the vote and runs the gates. The coordinator never writes a
    proposal and never votes.
-3. **Population.** N independent proposer agents, N odd, default 3. Each gets only the brief,
-   works without seeing the others, and returns exactly one proposal: hypothesis (one
+3. **Population.** N independent proposer agents, N odd, default 3. Each gets only the brief
+   and read access to the source, works without seeing the others, and returns exactly one proposal: hypothesis (one
    falsifiable sentence), the change, the expected effect and where, the risk, and how to prove
    it wrong. Subagents where the tool has them; separate non-interactive runs of the same agent
    otherwise.
 4. **Vote.** Every population member ranks all proposals except its own, best first, and may
    raise one blocking objection (correctness or measurement validity) against any proposal.
-   Aggregate by median rank, ties broken by rank sum.
-5. **Agree?** Yes when one proposal has the best median rank outright and carries no blocking
+   Aggregate by rank sum (lowest wins). With the default three members each proposal gets two
+   ballots.
+5. **Agree?** Yes when one proposal has the lowest rank sum outright and carries no blocking
    objection. Otherwise the proposals go back to the population with the ranks and objections
    for revision. At most two revision rounds; after that the round ends as "no agreement" and
    is logged.

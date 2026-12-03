@@ -1,10 +1,10 @@
 # Parser evolution — before/after our PRs, by version
 
-Single-machine controlled sweep on **gnr1** (Granite Rapids, Xeon 6972P, 3.9 GHz),
+Single-machine controlled sweep on **granite-rapids** (Granite Rapids, Xeon 6972P, 3.9 GHz),
 `taskset -c 3`, `-march=native -DFFC_ROUNDS_TO_NEAREST`. Method: vary one parser,
 **pin the other byte-identical**; benchmark all builds back-to-back (double sweep)
 so they share machine state. Canonical MB/s = first `fastfloat` (char
-from_chars→double) and the `ffc` row. Raw: `raw-sweeps-gnr1.txt`.
+from_chars→double) and the `ffc` row. Raw: `raw-sweeps-granite-rapids.txt`.
 
 > **Methodology note.** The benchmark co-compiles both parsers into one binary, so
 > changing one parser's source can shift the *other's* hot-loop alignment. Under

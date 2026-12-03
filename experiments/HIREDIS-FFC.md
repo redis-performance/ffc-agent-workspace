@@ -255,6 +255,5 @@ PR changes.)
   `-DHIREDIS_FLOAT_STRTOD`), vendored under **MIT** (SPDX header on `ffc.h`). Added build-agnostic
   in-tree tests (bit-exact edge magnitudes + malformed rejections), green under both builds.
   Squashed the branch to one commit (`f19c4b5`), pushed to `fcostaoliveira/hiredis`, and **opened
-  the PR: https://github.com/redis/hiredis/pull/1328** (via the `GH_TOKEN= GITHUB_TOKEN= gh`
-  OAuth fallback — the PAT can't open upstream PRs). PR body archived at
+  the PR: https://github.com/redis/hiredis/pull/1328**. PR body archived at
   `experiments/hiredis-ffc/PR-BODY.md`. Now awaiting maintainer review.

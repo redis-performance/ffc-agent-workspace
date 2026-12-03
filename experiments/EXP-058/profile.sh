@@ -2,14 +2,16 @@
 # Profile base vs patch fastfloat parsing (EXP-058). perf stat deltas + per-symbol
 # annotate of the inlined findmax_fastfloat<char> hot loop. base/patch binaries
 # differ ONLY in fast_float, so stat deltas isolate the change.
-#   SUDO=  (default 'sudo') ; PIN=core ; DS=mesh|random|canada ; PASS=lab sudo pw (Intel)
+#   PIN=core ; DS=mesh|random|canada
+# Historical script of EXP-058, kept as the record of how its profile was taken. perf is run
+# through `sudo -n` (no password, no prompt): it fails where sudo would ask. The workspace's
+# own scripts never require sudo (AGENTS.md).
 set -u
 D="$HOME/ffc-race/simple_fastfloat_benchmark/data"
 PIN="${PIN:-3}"; DS="${DS:-mesh}"
 arg=""; [ "$DS" = canada ] && arg="-f $D/canada.txt"; [ "$DS" = mesh ] && arg="-f $D/mesh.txt"
 SYM='double findmax_fastfloat<char>(std::vector<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> >, std::allocator<std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char> > > >&)'
-# sudo wrapper: piped password on Intel lab, passwordless on ARM metal
-SU(){ if [ -n "${PASS:-}" ]; then printf '%s' "$PASS" | sudo -S -p '' "$@"; else sudo -n "$@"; fi; }
+SU(){ sudo -n "$@"; }
 echo "==== node=$(uname -n) arch=$(uname -m) dataset=$DS pin=$PIN ===="
 for v in base patch; do
   B=/tmp/bench-$v-gcc

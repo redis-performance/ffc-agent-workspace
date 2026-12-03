@@ -33,12 +33,12 @@ analysis (mantissa>bound => both branches return false in base).
 ### Solo benchmark (interleaved, median of 5, pin 3)
 | Node | CC | random | canada | mesh |
 |------|----|-------:|-------:|-----:|
-| icx2 | gcc | +2.89% | +1.37% | +1.80% |
-| gnr1 | gcc | +1.77% | +2.17% | (+9.76%, ctrl -1.0%) |
-| gnr1 | clang | +0.62% | +1.59% | -1.24% |
-| clx1 | clang | +1.47% | +4.18% | -1.78% |
-(clx1 gcc random -4.5% discounted: identical shift appears in EXP-064's untouched
-fast_float control => clx1-gcc random is bimodal under ANY binary perturbation.)
+| ice-lake | gcc | +2.89% | +1.37% | +1.80% |
+| granite-rapids | gcc | +1.77% | +2.17% | (+9.76%, ctrl -1.0%) |
+| granite-rapids | clang | +0.62% | +1.59% | -1.24% |
+| cascade-lake-a | clang | +1.47% | +4.18% | -1.78% |
+(cascade-lake-a gcc random -4.5% discounted: identical shift appears in EXP-064's untouched
+fast_float control => cascade-lake-a-gcc random is bimodal under ANY binary perturbation.)
 
 **Decision**: **accept** (branch `exp063-clinger-reorder`, merged via combo — see EXP-062
 entry for stacked validation). Only recurring cost: clang mesh ~-1..-1.8%, on a cell ffc
@@ -65,30 +65,30 @@ enabled path); clang binary byte-identical (gate removal only).
 ### Solo benchmark (interleaved, median of 5, pin 3) — gcc (clang = byte-identical, flat)
 | Node | random | canada | mesh |
 |------|-------:|-------:|-----:|
-| icx2 | -2.44% | **+15.49%** | **+17.01%** |
-| gnr1 | -1.38% | **+16.64%** | +8.30% |
-| clx1 | (-4.56%*) | **+8.54%** | +5.62% |
-(*clx1-gcc random bimodal, see EXP-063 note. Variant EXP-062b — first-byte `is_integer`
+| ice-lake | -2.44% | **+15.49%** | **+17.01%** |
+| granite-rapids | -1.38% | **+16.64%** | +8.30% |
+| cascade-lake-a | (-4.56%*) | **+8.54%** | +5.62% |
+(*cascade-lake-a-gcc random bimodal, see EXP-063 note. Variant EXP-062b — first-byte `is_integer`
 guard before the 4-byte probe — halves the random cost (-1.31%) but gives back mesh
-(+17.0% -> +10.4%) and canada (+15.5% -> +13.2%) on icx2; unguarded form kept, 062b
+(+17.0% -> +10.4%) and canada (+15.5% -> +13.2%) on ice-lake; unguarded form kept, 062b
 branch `exp062b-ungate-guarded` retained as the measured alternative for upstream.)
 
 ### STACKED (EXP-062+063 combo = new redis-perf/optim) — interleaved, median of 7, pin 3
 | Node | CC | random | canada | mesh | controls |
 |------|----|-------:|-------:|-----:|----------|
-| icx2 | gcc | **+2.42%** | **+15.09%** | **+11.61%** | flat |
-| gnr1 | gcc | +0.14% | **+20.24%** | **+21.74%** | ffc ctrl moved (co-compile layout) |
-| gnr1 | clang | +0.26% | +1.61% | -1.08% | flat |
-| clx1 | gcc | **+6.25%** | **+14.43%** | +3.99% | ~flat |
-| clx1 | clang | +1.28% | **+5.62%** | -0.62% | drifted +2% |
+| ice-lake | gcc | **+2.42%** | **+15.09%** | **+11.61%** | flat |
+| granite-rapids | gcc | +0.14% | **+20.24%** | **+21.74%** | ffc ctrl moved (co-compile layout) |
+| granite-rapids | clang | +0.26% | +1.61% | -1.08% | flat |
+| cascade-lake-a | gcc | **+6.25%** | **+14.43%** | +3.99% | ~flat |
+| cascade-lake-a | clang | +1.28% | **+5.62%** | -0.62% | drifted +2% |
 The stack is better than the parts on random: EXP-063's probe skip pays for EXP-062's
 extra failing probe on random's 0-1-digit remainders (which fall on 'e-06' tails).
 
 **Decision**: **accept both, as the combo** — merged to `redis-perf/optim` (`46b2fba`,
 pushed). No gcc regression on any node in the stacked form; only cost is <=1.1% clang mesh.
 **Race Delta (HEADLINE)**: **fast_float takes the gcc canada cell on all three Intel
-uarchs** (icx2 +1.5%, gnr1 +5.0%, clx1 +15.2% vs base-side ffc) **and the clang canada
-cell flips on gnr1 (+0.4%) and clx1 (+3.5%)**. gcc mesh gap halves (icx2 27.6% -> 11.5%).
+uarchs** (ice-lake +1.5%, granite-rapids +5.0%, cascade-lake-a +15.2% vs base-side ffc) **and the clang canada
+cell flips on granite-rapids (+0.4%) and cascade-lake-a (+3.5%)**. gcc mesh gap halves (ice-lake 27.6% -> 11.5%).
 ffc keeps mesh everywhere and clang mesh massively.
 
 ---
@@ -106,15 +106,15 @@ gains reproduce without the -2.9% canada regression seen on bare pre-#24 main.
 ffc (target) deltas, gcc:
 | Node | random | canada | mesh | ff-control |
 |------|-------:|-------:|-----:|-----------|
-| icx2 Ice Lake | **-6.99%** | **-4.42%** | -0.55% | flat |
-| clx1 Cascade Lake | **-6.32%** | **-10.76%** | -3.54% | moved (co-compile layout) |
-| gnr1 Granite Rapids | +7.13% | -0.40% | **-9.22%** | moved |
+| ice-lake Ice Lake | **-6.99%** | **-4.42%** | -0.55% | flat |
+| cascade-lake-a Cascade Lake | **-6.32%** | **-10.76%** | -3.54% | moved (co-compile layout) |
+| granite-rapids Granite Rapids | +7.13% | -0.40% | **-9.22%** | moved |
 clang: byte-identical (GCC gate), all cells flat — confirms measurement sanity.
 
 **Decision**: **reject** (branch `exp064-outline-slow-resolve` kept unmerged; submodule
 restored to `ff899f5`). Hypothesis falsified — the interaction with #24 went the WRONG
-way: on the post-#24 hot path the outline hurts broadly (icx2/clx1 -4..-11% on
-random/canada), and the lone gnr1 random +7% comes with mesh -9% and swinging controls.
+way: on the post-#24 hot path the outline hurts broadly (ice-lake/cascade-lake-a -4..-11% on
+random/canada), and the lone granite-rapids random +7% comes with mesh -9% and swinging controls.
 The original acceptance data (+3-15%) was measured pre-#24 with a self-timed microbench;
 on the current tip the outline is a frontend-layout lottery, not a portable win.
 **Lesson**: an ACCEPTED-then-parked patch must be fully re-validated after its
@@ -137,12 +137,12 @@ dataset with exponents) under GCC.
 
 | Node | CC | random | canada | mesh | ctrl drift |
 |------|----|-------:|-------:|-----:|-----------|
-| icx2 Ice Lake | gcc | **-2.28%** | -1.31% | -0.99% | flat (<=0.7%) |
-| clx1 Cascade Lake | gcc | **-1.54%** | -1.59% | +0.95% | flat (<=0.5%) |
-| gnr1 Granite Rapids | gcc | +0.82% | +0.97% | (+10.66%)* | *ctrl +1.4%, artifact |
-| clx1/gnr1 | clang | -0.1/-0.1% | 0.0/0.0% | +0.1/-0.6% | flat |
+| ice-lake Ice Lake | gcc | **-2.28%** | -1.31% | -0.99% | flat (<=0.7%) |
+| cascade-lake-a Cascade Lake | gcc | **-1.54%** | -1.59% | +0.95% | flat (<=0.5%) |
+| granite-rapids Granite Rapids | gcc | +0.82% | +0.97% | (+10.66%)* | *ctrl +1.4%, artifact |
+| cascade-lake-a/granite-rapids | clang | -0.1/-0.1% | 0.0/0.0% | +0.1/-0.6% | flat |
 
-*gnr1 gcc mesh +10.66% is mechanistically impossible (mesh has no exponents), its control
+*granite-rapids gcc mesh +10.66% is mechanistically impossible (mesh has no exponents), its control
 moved +1.43%, and no other uarch reproduces it — the ledger's layout-artifact tell.
 
 Correctness: core+supplemental PASS (gcc+clang, -Werror set) before benchmarking.
@@ -202,10 +202,10 @@ inlines on the hot path. Keeps the elision win; removes the over-inlining penalt
 |-------------------|----------|-------:|-------:|-----:|
 | **ARM Graviton4** (Neoverse-V2) | gcc | **+75.5%** | **+73.4%** | **+195.8%** |
 | ARM Graviton4 | clang | +7.6% | +8.2% | +11.0% |
-| Ice Lake (icx2, Xeon 8360Y) | gcc | +18.9% | +17.0% | +17.4% |
-| Cascade Lake (clx1, Xeon 6248) | gcc | +17.5% | +17.7% | +22.4% |
-| Cascade Lake (clx1) | clang | +12.7% | +22.7% | +17.3% |
-| Granite Rapids (gnr1, Xeon 6972P) | gcc | (+19/+23/+17, control drifted — contended box, re-run pending) |
+| Ice Lake (ice-lake, Xeon 8360Y) | gcc | +18.9% | +17.0% | +17.4% |
+| Cascade Lake (cascade-lake-a, Xeon 6248) | gcc | +17.5% | +17.7% | +22.4% |
+| Cascade Lake (cascade-lake-a) | clang | +12.7% | +22.7% | +17.3% |
+| Granite Rapids (granite-rapids, Xeon 6972P) | gcc | (+19/+23/+17, control drifted — contended box, re-run pending) |
 
 All reliable cells have **flat ffc control** (drift sentinel). The ARM gcc mesh **+196%** matches
 the profiling: marshaling was 67% of that loop; EXP-059 removes it WITHOUT the EXP-058
@@ -214,7 +214,7 @@ over-inlining → the full benefit lands (≈3×). vs EXP-058 the same ARM gcc m
 
 ### Step 2: Correctness
 Core + supplemental (14 tests, `-Werror -Wconversion`) PASS. **Full float-exhaustive suite PASS**:
-`exhaustive32`, `exhaustive32_64`, `exhaustive32_midpoint`, `random64` all "all ok" on icx2 — full
+`exhaustive32`, `exhaustive32_64`, `exhaustive32_midpoint`, `random64` all "all ok" on ice-lake — full
 2³² single-precision round-trip + midpoint-rounding + random-double coverage. Correctness comprehensive. Slow path is upstream-equivalent by construction
 (re-parses with spans → unchanged public `from_chars_advanced`), and the fast path computes
 mantissa/exponent identically to base (only span *stores* skipped), so correctness ⊆ upstream +
@@ -251,13 +251,13 @@ recompute), `parse_number.h` (`from_chars_float_advanced` parses no-span → cli
 
 | Node (Intel gen) | random | canada | mesh |
 |------------------|-------:|-------:|-----:|
-| clx1 — Cascade Lake (Xeon Gold 6248) | **+8.11%** | **+14.50%** | **+12.02%** |
-| icx2 — Ice Lake (Xeon Plat 8360Y) | **+12.11%** | **+14.32%** | **+6.38%** |
-| gnr1 — Granite Rapids (Xeon 6972P) | **+11.23%** | **+14.21%** | +2.31% |
-| spr — Emerald Rapids (Xeon Plat 8592+) | +9.35% | (contended)¹ | (contended)¹ |
+| cascade-lake-a — Cascade Lake (Xeon Gold 6248) | **+8.11%** | **+14.50%** | **+12.02%** |
+| ice-lake — Ice Lake (Xeon Plat 8360Y) | **+12.11%** | **+14.32%** | **+6.38%** |
+| granite-rapids — Granite Rapids (Xeon 6972P) | **+11.23%** | **+14.21%** | +2.31% |
+| emerald-rapids — Emerald Rapids (Xeon Plat 8592+) | +9.35% | (contended)¹ | (contended)¹ |
 
-¹ spr is a shared box; its ffc control swung 851→1614 (canada) / 713→922 (mesh) mid-run → those two
-cells invalid, re-run pending. clang unavailable on spr/gnr/icx (gcc-only there).
+¹ emerald-rapids is a shared box; its ffc control swung 851→1614 (canada) / 713→922 (mesh) mid-run → those two
+cells invalid, re-run pending. clang unavailable on emerald-rapids/granite-rapids/ice-lake (gcc-only there).
 
 **ARM Graviton4 metal (m8g), drift-controlled:**
 
@@ -274,7 +274,7 @@ cells invalid, re-run pending. clang unavailable on spr/gnr/icx (gcc-only there)
 a **consistent regression on ARM Graviton4** (−12 to −34% gcc). The runtime-vs-template change did NOT
 explain EXP-057's regression — the cost is the **caller restructuring** (no-span fast attempt +
 slow-path re-dispatch), which ARM gcc codegen handles badly. Not PR-able as-is (upstream can't regress
-ARM). **Next: profile base-vs-patch on Intel (perf, sudo OK on lab) + ARM to localize the win/loss, and
+ARM). **Next: profile base-vs-patch on Intel (with perf) + ARM to localize the win/loss, and
 iterate toward an arch-neutral implementation (per /goal — experiment, no PR).**
 
 **Race Δ**: none committed (parked on branch `exp058-runtime-store-spans`); standings unchanged.

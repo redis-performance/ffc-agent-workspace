@@ -1,6 +1,6 @@
-#### icx2 redacted-x86_64-icx2 ####
-#### gnr1 redacted-x86_64-gnr1 ####
-#### clx1 redacted-x86_64-clx1 ####
+#### ice-lake x86_64-ice-lake ####
+#### granite-rapids x86_64-granite-rapids ####
+#### cascade-lake-a x86_64-cascade-lake-a ####
 -- mesh L1 --
 -- mesh hot --
 -- canada L1 --
@@ -12,7 +12,7 @@
                                                   #      5.3 %  tma_bad_speculation    
                                                   #     73.3 %  tma_retiring           
        1.573615694 seconds time elapsed
-#### spr redacted-x86_64-spr ####
+#### emerald-rapids x86_64-emerald-rapids ####
 -- mesh L1 --
 -- mesh hot --
     3.62 :   14f3:   cmp    %rcx,%rdx
@@ -50,8 +50,6 @@
     1.93 :   1e4c:   lea    0x2(%r8),%rax
     1.92 :   19d9:   jmp    15f2 <main+0x352>
     1.92 :   1876:   vmovss 0xc8e2(%rip),%xmm0        # e160 <FFC_POWERS_OF_FIVE+0x28c0>
-[1]   Done                    ( runone $a )
-[4]+  Done                    ( runone $a )
 -- canada hot --
     2.30 :   1f04:   jne    17e8 <main+0x568>
     2.17 :   1537:   mov    (%rax,%rbx,8),%rdx
@@ -66,6 +64,4 @@
     1.90 :   1500:   jne    14a0 <main+0x200>
     1.87 :   18ee:   mulx   (%r11,%rax,8),%rax,%rdx
     1.77 :   1a7d:   imul   $0x5f5e100,%rsi,%rsi
-[2]-  Done                    ( runone $a )
-[3]+  Done                    ( runone $a )
 === done ===

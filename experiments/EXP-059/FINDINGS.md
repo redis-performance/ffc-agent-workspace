@@ -3,7 +3,7 @@
 canada (longest numbers, most parse work), base vs EXP-059 patch:
 - ARM Graviton4: base IPC 5.09 -> patch 5.25; cycles 10.81B -> 10.35B (-4.3%);
   base hot loop = stp/ldp marshaling (~60%), eliminated in patch.
-- clx1 Cascade Lake: cycles 20.21B -> 19.93B; instructions down. Win generalizes
+- cascade-lake-a Cascade Lake: cycles 20.21B -> 19.93B; instructions down. Win generalizes
   beyond mesh to canada.
 
 NEW hot path after EXP-059 (patch annotate): the immutable findmax harness reduce
@@ -15,7 +15,7 @@ CONCLUSION: the parsed_number_string_t marshaling was THE remaining inefficiency
 the fast_float hot path; EXP-059 captures it portably across all tested Intel gens +
 ARM. Further gains on this direction are diminishing. Next directions (future
 iterations): (a) cross-pollinate the noinline-cold-marshaling idea into ffc; (b)
-certified gnr1/spr quiet runs; (c) the subagent's alternative am-passing cold path
+certified granite-rapids/emerald-rapids quiet runs; (c) the subagent's alternative am-passing cold path
 (marginal, cold-only).
 
 # Does the EXP-059 marshaling technique apply to ffc? NO — ffc is already lean.
@@ -58,23 +58,23 @@ should_fix=[]. Full result: review/adversarial-review-workflow-result.json.
 
 # 4-gen Intel comparison — methodological finding: alignment sensitivity on GNR/EMR
 
-Re-ran gnr1 (Granite Rapids) + spr (Emerald Rapids) at load 0.00 (quiet). The ffc
+Re-ran granite-rapids (Granite Rapids) + emerald-rapids (Emerald Rapids) at load 0.00 (quiet). The ffc
 CONTROL (byte-identical code in base & patch binaries) STILL drifts a REPRODUCIBLE
-+18% on gnr1 random (1808->2128, same as the prior "contended" run) and +11% on spr
++18% on granite-rapids random (1808->2128, same as the prior "contended" run) and +11% on emerald-rapids
 random. Reproducible (not random) => NOT contention but CODE-ALIGNMENT sensitivity:
 changing fast_float shifts ffc's hot code to a different address; on Granite/Emerald
-Rapids that crosses an alignment/decode boundary (~18%). clx1 (Cascade Lake) and icx2
+Rapids that crosses an alignment/decode boundary (~18%). cascade-lake-a (Cascade Lake) and ice-lake
 (Ice Lake) had FLAT controls => alignment-stable => trustworthy.
 
 CONSEQUENCE: the two-binary interleave + ffc-control-sentinel method is only valid on
-alignment-stable nodes. gnr1/spr fastfloat deltas (+15-22%) are confounded by the same
+alignment-stable nodes. granite-rapids/emerald-rapids fastfloat deltas (+15-22%) are confounded by the same
 layout shift and cannot be cleanly attributed to EXP-059 with this method.
 
 4-GENERATION INTEL COMPARISON (EXP-059, gcc, random/canada/mesh):
-- Cascade Lake (clx1, Xeon 6248):   +18 / +18 / +22%   [control FLAT -> certified]
-- Ice Lake     (icx2, Xeon 8360Y):  +19 / +17 / +17%   [control FLAT -> certified]
-- Emerald Rapids (spr, Xeon 8592+): +16 / +18 / +18%   [control drifts +11% random -> alignment-confounded]
-- Granite Rapids (gnr1, Xeon 6972P):+19 / +22 / +19%   [control drifts +18% random -> alignment-confounded]
+- Cascade Lake (cascade-lake-a, Xeon 6248):   +18 / +18 / +22%   [control FLAT -> certified]
+- Ice Lake     (ice-lake, Xeon 8360Y):  +19 / +17 / +17%   [control FLAT -> certified]
+- Emerald Rapids (emerald-rapids, Xeon 8592+): +16 / +18 / +18%   [control drifts +11% random -> alignment-confounded]
+- Granite Rapids (granite-rapids, Xeon 6972P):+19 / +22 / +19%   [control drifts +18% random -> alignment-confounded]
 + ARM Graviton4: gcc +75/+73/+196%, clang +8/+8/+11%   [control FLAT -> certified]
 
 VERDICT: EXP-059 wins on all 4 Intel gens directionally; CERTIFIED clean on Cascade
@@ -90,7 +90,7 @@ share the templated from_chars_float_advanced so the win should transfer:
 
 FLOAT (benchmark32), interleaved, ffc-control flat:
 - ARM Graviton4: gcc +72/+71/+172% (random/canada/mesh), clang +5/+6/+10%
-- Cascade Lake (clx1): gcc +10/+25/+31%, clang +5/+16/+11%
+- Cascade Lake (cascade-lake-a): gcc +10/+25/+31%, clang +5/+16/+11%
 
 Mirrors the double result (ARM gcc double was +75/+73/+196%). EXP-059 improves BOTH
 float and double parsing, both arches, both compilers. Picture complete: 2 value types

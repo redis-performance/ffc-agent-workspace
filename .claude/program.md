@@ -312,6 +312,11 @@ Jaber & Jaber, arXiv:2603.21331, 2026.
 > Conclusion: the follow-up must inline (canada/mesh benefit) but inlining bloats gcc
 > random — no middle ground. #382's clang-gate is optimal. The gcc 4-digit follow-up
 > avenue is permanently closed.
+>
+> **Superseded (2026-07-03):** that verdict was measured before fast_float #387. After it,
+> EXP-062 removed the clang gate and the GCC regression was gone; upstream merged the change
+> as #398. The avenue is not closed; the lesson is that a non-starter recorded against one
+> base can stop holding when the base changes.
 
 > **fast_float acc10 shift-add asm (ffc EXP-039/042 port) — REJECTED (2026-06-02).**
 > FASTFLOAT_ACC10 clang/aarch64 add+lsl for the integer/fraction/exponent accumulators

@@ -103,23 +103,23 @@ pin 3, fast_float = patch side, ffc = base side; `experiments/EXP-062/bench-resu
 
 | Node | CC | Dataset | ffc | fast_float | Leader | Gap | (was 06-30) |
 |------|----|---------|----:|-----------:|--------|----:|------------|
-| icx2 | GCC | random | 1290.8 | 1398.1 | **fast_float** | +8.3% | ff +6.2% |
-| icx2 | GCC | canada | 1123.4 | 1140.7 | **fast_float** | **+1.5% FLIP** | ffc +13.2% |
-| icx2 | GCC | mesh   | 1023.6 |  917.1 | **ffc** | +11.6% | ffc +27.6% |
-| gnr1 | GCC | random | 2146.0 | 2433.4 | **fast_float** | +13.4% | ff +13.1% |
-| gnr1 | GCC | canada | 1862.3 | 1955.9 | **fast_float** | **+5.0% FLIP** | ffc +14.8% |
-| gnr1 | GCC | mesh   | 1547.5 | 1427.0 | **ffc** | +8.4% | ffc +33.9% |
-| gnr1 | Clang | random | 1542.1 | 1581.8 | **fast_float** | +2.6% | ff +2.4% |
-| gnr1 | Clang | canada | 1480.5 | 1486.1 | **fast_float** | **+0.4% FLIP** | ffc +1.3% |
-| gnr1 | Clang | mesh   | 1406.7 | 1094.3 | **ffc** | +28.5% | ffc +26.4% |
-| clx1 | GCC | random | 1127.7 | 1392.3 | **fast_float** | +23.5% | ff +17.6% |
-| clx1 | GCC | canada | 1064.5 | 1226.5 | **fast_float** | **+15.2% FLIP** | ff +1.8%* |
-| clx1 | GCC | mesh   |  893.5 |  837.0 | **ffc** | +6.8% | ffc +11.0% |
-| clx1 | Clang | random | 882.8 | 882.9 | tie | 0.0% | ffc +1.3% |
-| clx1 | Clang | canada | 823.9 | 852.7 | **fast_float** | **+3.5% FLIP** | ffc +3.4% |
-| clx1 | Clang | mesh   | 710.9 | 592.7 | **ffc** | +19.9% | ffc +17.9% |
+| ice-lake | GCC | random | 1290.8 | 1398.1 | **fast_float** | +8.3% | ff +6.2% |
+| ice-lake | GCC | canada | 1123.4 | 1140.7 | **fast_float** | **+1.5% FLIP** | ffc +13.2% |
+| ice-lake | GCC | mesh   | 1023.6 |  917.1 | **ffc** | +11.6% | ffc +27.6% |
+| granite-rapids | GCC | random | 2146.0 | 2433.4 | **fast_float** | +13.4% | ff +13.1% |
+| granite-rapids | GCC | canada | 1862.3 | 1955.9 | **fast_float** | **+5.0% FLIP** | ffc +14.8% |
+| granite-rapids | GCC | mesh   | 1547.5 | 1427.0 | **ffc** | +8.4% | ffc +33.9% |
+| granite-rapids | Clang | random | 1542.1 | 1581.8 | **fast_float** | +2.6% | ff +2.4% |
+| granite-rapids | Clang | canada | 1480.5 | 1486.1 | **fast_float** | **+0.4% FLIP** | ffc +1.3% |
+| granite-rapids | Clang | mesh   | 1406.7 | 1094.3 | **ffc** | +28.5% | ffc +26.4% |
+| cascade-lake-a | GCC | random | 1127.7 | 1392.3 | **fast_float** | +23.5% | ff +17.6% |
+| cascade-lake-a | GCC | canada | 1064.5 | 1226.5 | **fast_float** | **+15.2% FLIP** | ff +1.8%* |
+| cascade-lake-a | GCC | mesh   |  893.5 |  837.0 | **ffc** | +6.8% | ffc +11.0% |
+| cascade-lake-a | Clang | random | 882.8 | 882.9 | tie | 0.0% | ffc +1.3% |
+| cascade-lake-a | Clang | canada | 823.9 | 852.7 | **fast_float** | **+3.5% FLIP** | ffc +3.4% |
+| cascade-lake-a | Clang | mesh   | 710.9 | 592.7 | **ffc** | +19.9% | ffc +17.9% |
 
-(*clx1 06-30 canada was already ff-leaning within noise. clx1 clang absolutes are lower
+(*cascade-lake-a 06-30 canada was already ff-leaning within noise. cascade-lake-a clang absolutes are lower
 than 06-30 — box thermal state; within-pair deltas remain valid.)
 
 **Round headline**: EXP-062+063 (this workspace) flip **canada to fast_float on 5 of 6
@@ -141,7 +141,7 @@ the checked-out `e00a790` parked `ASSUME_ROUNDS_TO_NEAREST` patch is `#ifdef`
 default-off, so the compiled binary == upstream). Canonical MB/s, leader = higher.
 Files: `experiments/RACE-2026-06-30/bench-results/`.
 
-**clx1 — Cascade Lake (Xeon Gold 6248, 2.5 GHz)** — noisy (±5–8% on random)
+**cascade-lake-a — Cascade Lake (Xeon Gold 6248, 2.5 GHz)** — noisy (±5–8% on random)
 | CC | Dataset | ffc | fast_float | Leader | Gap |
 |----|---------|----:|-----------:|--------|----:|
 | GCC   | random | 1114.1 | 1309.7 | **fast_float** | +17.6% |
@@ -151,14 +151,14 @@ Files: `experiments/RACE-2026-06-30/bench-results/`.
 | Clang | canada |  891.9 |  863.0 | **ffc** | +3.4% |
 | Clang | mesh   |  750.2 |  636.2 | **ffc** | +17.9% |
 
-**icx2 — Ice Lake (Xeon Platinum 8360Y, 2.4 GHz)** — stable (±0.5–3%); no clang on node
+**ice-lake — Ice Lake (Xeon Platinum 8360Y, 2.4 GHz)** — stable (±0.5–3%); no clang on node
 | CC | Dataset | ffc | fast_float | Leader | Gap |
 |----|---------|----:|-----------:|--------|----:|
 | GCC   | random | 1285.8 | 1365.2 | **fast_float** | +6.2% |
 | GCC   | canada | 1121.8 |  990.8 | **ffc** | +13.2% |
 | GCC   | mesh   | 1034.4 |  810.6 | **ffc** | +27.6% |
 
-**gnr1 — Granite Rapids (Xeon 6972P, 3.9 GHz)** — fastest box
+**granite-rapids — Granite Rapids (Xeon 6972P, 3.9 GHz)** — fastest box
 | CC | Dataset | ffc | fast_float | Leader | Gap |
 |----|---------|----:|-----------:|--------|----:|
 | GCC   | random | 2148.3 | 2428.8 | **fast_float** | +13.1% |
@@ -339,10 +339,10 @@ noisy x86 laptop + ARM, not a property of the direction. Lemire then *encouraged
 - **EXP-059** (one `noinline cold` slow-path helper → only the no-span scanner inlines hot):
   **wins everywhere.** Drift-controlled (ffc-control flat): **ARM Graviton4 gcc +75/+73/+196%**,
   clang +8/+8/+11%; **Ice Lake gcc +19/+17/+17%; Cascade Lake gcc +18/+18/+22%, clang
-  +13/+23/+17%** (gnr1/spr +15–72% but contended). `exhaustive32` PASS. ARM post-fix profile:
+  +13/+23/+17%** (granite-rapids/emerald-rapids +15–72% but contended). `exhaustive32` PASS. ARM post-fix profile:
   instr 18.09B→17.62B (below base), IPC 5.68→6.32 (above base) — captured both the
-  elision and ILP recovery. Lab x86 nodes: clx1 Cascade Lake, icx2 Ice Lake, spr Emerald
-  Rapids, gnr1 Granite Rapids. See `experiments/EXP-059/`.
+  elision and ILP recovery. Lab x86 nodes: cascade-lake-a Cascade Lake, ice-lake Ice Lake, emerald-rapids Emerald
+  Rapids, granite-rapids Granite Rapids. See `experiments/EXP-059/`.
 
 **Per current /goal: experiment-only, NO PR opened** (branch `exp059-noinline-coldpath` @ `b2f0686`).
 The marshaling cost is recoverable in **portable source** after all — the key was not the
