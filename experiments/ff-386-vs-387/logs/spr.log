@@ -6,7 +6,7 @@ tar: canada.txt: time stamp 2026-06-06 02:23:58 is 360.09753464 s in the future
 tar: base: time stamp 2026-06-06 02:23:24 is 326.092826684 s in the future
 tar: p386: time stamp 2026-06-06 02:23:24 is 326.089162718 s in the future
 tar: p387: time stamp 2026-06-06 02:23:24 is 326.084570711 s in the future
-NODE=sas-spr-comp CXX=c++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+NODE=redacted-x86_64-spr CXX=c++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
 RESULT std=17 ds=random v=base reps=300 sec=0.43107
 RESULT std=17 ds=random v=p386 reps=300 sec=0.56447
 RESULT std=17 ds=random v=p387 reps=300 sec=0.43266
@@ -25,5 +25,5 @@ RESULT std=20 ds=mesh v=p387 reps=2000 sec=0.81953
 RESULT std=20 ds=canada v=base reps=400 sec=0.61052
 RESULT std=20 ds=canada v=p386 reps=400 sec=0.50155
 RESULT std=20 ds=canada v=p387 reps=400 sec=0.49507
-BENCH_DONE sas-spr-comp
+BENCH_DONE redacted-x86_64-spr
 rc=0 spr

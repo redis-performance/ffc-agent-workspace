@@ -1,5 +1,5 @@
 # ffc-agent-workspace benchmark run — 20260526-161706
-# Host: fco-tp  CPU: Intel(R) Core(TM) Ultra 7 155U
+# Host: redacted-x86_64-laptop  CPU: Intel(R) Core(TM) Ultra 7 155U
 
 
 ===== random [0,1] =====

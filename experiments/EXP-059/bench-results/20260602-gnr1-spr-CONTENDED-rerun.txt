@@ -1,9 +1,9 @@
 ######## gnr1 re-run ########
-node=redis-gnr1 arch=x86_64 pin=3
+node=redacted-x86_64-gnr1 arch=x86_64 pin=3
 CC    DS      | base_ff   patch_ff  dFF%    | ffc(base/patch)
 gcc   random  | 1992.56   2368.28   +18.86  | 1807.40/2127.97
 ######## spr (EXP-059) ########
-node=sas-spr-comp arch=x86_64 pin=3
+node=redacted-x86_64-spr arch=x86_64 pin=3
 CC    DS      | base_ff   patch_ff  dFF%    | ffc(base/patch)
 gcc   canada  | 1587.92   1948.64   +22.72  | 1782.02/1851.82
 gcc   mesh    | 1207.92   1460.00   +20.87  | 1481.46/1400.40

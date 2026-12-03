@@ -7,12 +7,12 @@ metadata:
 
 As of 2026-05-31 (EXP-049), the goal changed from optimizing ffc alone to a
 **race between two mutable competitors**, scored in `experiments/RACE.md` across 12
-cells = {ARM m8g, x86 m7i} × {GCC, Clang} × {random, canada, mesh}. See [[metal-fleet]].
+cells = {ARM m8g, x86 m7i} × {GCC, Clang} × {random, canada, mesh}.
 
 - `ffc` — submodule `redis-performance/ffc.h`.
 - `fast_float` — submodule `redis-performance/fast_float` @ branch `redis-perf/optim`,
-  **live-tracking** `upstream/main` (fastfloat/fast_float, currently v8 `7790aa6`).
-  We carry edits on top and open PRs upstream.
+  It tracked `upstream/main` during June and July 2026. It is now pinned at `46b2fba`
+  (8.2.7 plus EXP-062/063) and no longer tracks upstream; see AGENTS.md.
 
 **Why:** push both forward; cross-pollinate wins; portable fast_float gains become
 upstream PRs.

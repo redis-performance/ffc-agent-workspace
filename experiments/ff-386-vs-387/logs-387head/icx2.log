@@ -2,7 +2,7 @@ tar: ff_tma.cpp: time stamp 2026-06-07 02:16:15 is 482.406219392 s in the future
 tar: bench-remote.sh: time stamp 2026-06-07 02:16:15 is 482.406176284 s in the future
 tar: random.txt: time stamp 2026-06-07 02:16:15 is 482.058825183 s in the future
 tar: mesh.txt: time stamp 2026-06-07 02:16:15 is 482.039814643 s in the future
-NODE=redis-icx2 CXX=c++ (Ubuntu 11.4.0-2ubuntu1~20.04) 11.4.0
+NODE=redacted-x86_64-icx2 CXX=c++ (Ubuntu 11.4.0-2ubuntu1~20.04) 11.4.0
 tar: canada.txt: time stamp 2026-06-07 02:16:15 is 481.900391243 s in the future
 tar: base: time stamp 2026-06-07 02:15:54 is 460.899093845 s in the future
 tar: p387old: time stamp 2026-06-07 02:15:54 is 460.898135605 s in the future
@@ -25,5 +25,5 @@ RESULT std=20 ds=mesh v=p387new reps=2000 sec=1.26641
 RESULT std=20 ds=canada v=base reps=400 sec=0.90861
 RESULT std=20 ds=canada v=p387old reps=400 sec=0.78589
 RESULT std=20 ds=canada v=p387new reps=400 sec=0.78825
-BENCH_DONE redis-icx2
+BENCH_DONE redacted-x86_64-icx2
 rc=0 icx2

@@ -1,5 +1,5 @@
 # ffc-agent-workspace benchmark run — 20260527-110759
-# Host: ip-172-31-55-171  CPU: ARM Graviton4 (m8g.metal-24xl)
+# Host: redacted-arm64-neoverse-v2  CPU: ARM Graviton4 (m8g.metal-24xl)
 # Commit: 43e22b3 (fix: guard zero mantissa under FE_DOWNWARD in exponent==0 fast path)
 # Compiler: GCC 13.3.0  Flags: -march=native -DFFC_ROUNDS_TO_NEAREST
 # EXP-034 variant 1 of 3

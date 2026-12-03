@@ -4,7 +4,7 @@ set -euo pipefail
 # Runs the head-to-head race benchmark (ffc vs fast_float) on the three datasets
 # and writes a provenance-stamped result file under experiments/$EXP/bench-results/.
 #
-# Because fast_float live-tracks upstream main, every result records the exact
+# Every result records the exact
 # fast_float base + our patch commit, the ffc commit, the compiler, and the arch,
 # so a number is only ever compared against same-provenance runs.
 #

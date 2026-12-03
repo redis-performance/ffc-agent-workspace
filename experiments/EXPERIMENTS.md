@@ -1,15 +1,24 @@
-# Experiments Log — ffc.h Parsing Optimization
+# Experiments log — ffc and fast_float
 
-Append-only. Every experiment gets an entry — wins, rejections, and parks alike.
-Knowing what didn't work is as valuable as knowing what did.
+Every experiment gets an entry: accepted, rejected and parked alike. New entries go at the top
+(newest first) and are written from `experiments/TEMPLATE.md`. Existing entries are not
+rewritten; a correction is added to the entry as a dated note.
 
-Use `experiments/TEMPLATE.md` to copy-paste the structure.
+The loop, the accept rule and the verdicts are defined in [AGENTS.md](../AGENTS.md). Every
+entry below EXP-064 and older predates that definition (2026-12-03): one agent session each, no
+population records, no TMA classification from topdown-profiler, and for most accepted ones no
+retained profile. `experiments/SUMMARY.md` ("Evidence retained") says what each accepted
+experiment can still show. The entries from 2026-07-03 are in the order they were written
+(063, 062, 064, 061), not in number order.
 
 ---
 
-<!-- Append new experiments below in reverse-chronological order (newest first) -->
+<!-- New entries go directly below this line (newest first) -->
 
 ## EXP-063 — 2026-07-03 — [fast_float] Clinger gate reorder: mantissa bound before rounds_to_nearest probe — ACCEPTED
+
+> **Note (2026-12-03):** accepted before the loop in AGENTS.md; no profile step was run and
+> no profile is retained. Clang mesh regressed by 1.2% and 1.8% in the solo runs below.
 
 **Target**: fast_float — `parse_number.h` `clinger_fast_path_impl`: hoist the
 mode-independent `mantissa <= max_mantissa_fast_path()` test above the
@@ -42,6 +51,9 @@ the impl; the probe still runs for short-mantissa inputs.
 ---
 
 ## EXP-062 — 2026-07-03 — [fast_float] enable 4-digit SWAR fraction follow-up on GCC — ACCEPTED
+
+> **Note (2026-12-03):** accepted before the loop in AGENTS.md; no profile step was run and
+> no profile is retained. Solo random regressed by 1.4% and 2.4% on two machines (table below).
 
 **Target**: fast_float — `ascii_number.h` `loop_parse_if_eight_digits(char)`: remove the
 `#if defined(__clang__)` gate on the 4-digit SWAR step (our #382 was clang-gated after a
@@ -354,6 +366,12 @@ they save and add register pressure). Only Clang canada +1.6%; net negative.
 
 ## EXP-053 — 2026-06-01 — [fast_float] 4-digit SWAR follow-up (GCC path)
 
+> **Correction (2026-12-03):** this entry records a GCC-only variant. Same-session
+> re-validation the same day reversed it: ungated, the change regressed GCC random by about 3%,
+> and it was proposed upstream gated to clang (fast_float #382: clang canada +11.7%, mesh
+> +7.7%). EXP-062 later removed that gate. The +2.6% below compares against an earlier-session
+> baseline (see the correction under EXP-050) and no profile is retained.
+
 **Target**: fast_float — `ascii_number.h` `loop_parse_if_eight_digits` (ffc EXP-001)
 **Hypothesis**: after the 8-digit block loop, a 4-7 digit remainder is parsed
 byte-by-byte; one 4-digit SWAR step (reusing fast_float's existing helpers) cuts it.
@@ -376,6 +394,10 @@ real but coupled to the random regression — parked for a dedicated Clang exper
 ---
 
 ## EXP-052 — 2026-06-01 — [fast_float] 2x unroll of char loop_parse_if_eight_digits
+
+> **Note (2026-12-03):** accepted before the loop in AGENTS.md. The profile step below has no
+> data and no profile is retained. Same-session re-validation found only clang random +3.3%,
+> and the change was never proposed upstream.
 
 **Target**: fast_float — `ascii_number.h` char `loop_parse_if_eight_digits` (ffc EXP-044)
 **Hypothesis**: the fraction SWAR loop processes 8 digits/iteration; a Clang/AArch64
@@ -482,7 +504,7 @@ mutable, forked, optimizable competitor without modifying the immutable benchmar
 - `RACE.md` 12-cell leaderboard; results now stamp ffc-commit / fast_float-commit /
   fast_float-base / compiler / arch.
 
-### Step 1: Benchmark — provisional local x86 (laptop `fco-tp`, NOT scored)
+### Step 1: Benchmark — provisional local x86 (a laptop, NOT scored)
 | Dataset | ffc | fast_float (v8) | Leader |
 | random  | 947.7 (gcc) / 700.7 (clang) | 883.9 / 654.0 | ffc / ffc |
 | canada  | 586.5 / 666.4 | 633.3 / 500.9 | fast_float (gcc) / ffc (clang) |
@@ -3435,5 +3457,5 @@ inputs (canada, mesh). No meaningful regression on random.
 
 ### Token cost
 
-N/A — experiment run inline (no ANTHROPIC_API_KEY; OAuth token not valid for API endpoint).
-Analysis performed directly in Claude Code session. Benchmark results tracked in bench-results/.
+N/A — the experiment was run by one agent session; the multi-agent scripts of the time could
+not run (no API key) and were never used. Analysis performed directly in that session. Benchmark results tracked in bench-results/.

@@ -1,4 +1,4 @@
-NODE=redis-clx1 CXX=c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+NODE=redacted-x86_64-clx1 CXX=c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
 RESULT std=17 ds=random v=base reps=300 sec=0.92107
 RESULT std=17 ds=random v=p387old reps=300 sec=0.81859
 RESULT std=17 ds=random v=p387new reps=300 sec=0.82072
@@ -17,5 +17,5 @@ RESULT std=20 ds=mesh v=p387new reps=2000 sec=2.20498
 RESULT std=20 ds=canada v=base reps=400 sec=1.48657
 RESULT std=20 ds=canada v=p387old reps=400 sec=1.25725
 RESULT std=20 ds=canada v=p387new reps=400 sec=1.25741
-BENCH_DONE redis-clx1
+BENCH_DONE redacted-x86_64-clx1
 rc=0 clx1

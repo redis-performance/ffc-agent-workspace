@@ -1,5 +1,5 @@
 # EXP-038: inline asm madd for SWAR accumulator — Clang 18 + GCC 13, AArch64 Graviton4 (m8g.metal-24xl)
-# Host: ubuntu@3.92.205.222
+# Host: redacted-arm64-neoverse-v2
 # Compiler: clang-18 and gcc-13, -march=native -O3 -DFFC_ROUNDS_TO_NEAREST
 #
 # Clang results (EXP-038 madd vs EXP-036 baseline ~1381/1333/1348):

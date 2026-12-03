@@ -52,8 +52,8 @@ Preserve disagreements and unsupported explanations; rejecting a hypothesis rema
 
 ## Shared entry points and reference
 
-Codex reads the rule in [AGENTS.md](../AGENTS.md). Claude reads the same rule in
-[.claude/CLAUDE.md](../.claude/CLAUDE.md). Keep this workflow backend-neutral and in
+Codex reads the rule in [AGENTS.md](../AGENTS.md). Claude Code reads the same file through
+the import in [.claude/CLAUDE.md](../.claude/CLAUDE.md). Keep this workflow backend-neutral and in
 Git so new checkouts and worktrees receive it.
 
 The authoritative tool catalog and connection instructions are in the project's

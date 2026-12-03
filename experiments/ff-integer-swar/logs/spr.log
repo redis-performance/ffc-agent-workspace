@@ -16,7 +16,7 @@ ffc_tma.cpp:12: warning: "FFC_IMPL" redefined
    12 | #define FFC_IMPL
       | 
 <command-line>: note: this is the location of the previous definition
-NODE=sas-spr-comp CC=cc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+NODE=redacted-x86_64-spr CC=cc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
 RESULT ds=random v=base sec=0.49979
 RESULT ds=random v=new sec=0.43609
 RESULT ds=mesh v=base sec=1.21450

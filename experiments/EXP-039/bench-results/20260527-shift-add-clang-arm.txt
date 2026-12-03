@@ -1,5 +1,5 @@
 # EXP-039: AArch64/Clang shift-add inline asm for byte-by-byte digit accumulator (i*10+digit)
-# Host: ubuntu@3.92.205.222 (AWS m8g.metal-24xl, Graviton4 / Neoverse V2)
+# Host: redacted-arm64-neoverse-v2 (AWS m8g.metal-24xl, Graviton4 / Neoverse V2)
 # Compiler: clang-18 and gcc-13, -march=native -O3 -DFFC_ROUNDS_TO_NEAREST
 #
 # Clang baseline (EXP-038 reverted): random 1379/248.03/42.55  canada 1335/204.08/36.47  mesh 1351/102.10/15.21

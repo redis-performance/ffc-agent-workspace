@@ -1,5 +1,5 @@
 # ffc-agent-workspace RACE benchmark — 20260531-175356
-# host: fco-tp  arch: x86_64  cpu: Intel(R) Core(TM) Ultra 7 155U
+# host: redacted-x86_64-laptop  arch: x86_64  cpu: Intel(R) Core(TM) Ultra 7 155U
 # compiler: default (cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)
 # ffc-commit: 43e22b3
 # fast_float-commit: 7790aa6   fast_float-base(upstream/main): 7790aa6

@@ -6,7 +6,7 @@ ffc_tma.cpp:12: warning: "FFC_IMPL" redefined
    12 | #define FFC_IMPL
       | 
 <command-line>: note: this is the location of the previous definition
-NODE=redis-gnr1
+NODE=redacted-x86_64-gnr1
 RESULT ds=random v=base sec=0.38192
 RESULT ds=random v=new sec=0.38044
 RESULT ds=mesh v=base sec=0.81227

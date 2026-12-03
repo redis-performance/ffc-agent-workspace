@@ -1,18 +1,21 @@
 # ffc vs fast_float — Race Leaderboard
 
+A history, written between May and July 2026. Results marked "laptop" or "NOT scored" are
+exploration. The rules of the workspace are in [AGENTS.md](../AGENTS.md).
+
 Both parsers are mutable competitors, each pushed forward by experiments. This file
 is the single source of truth for **who leads which cell** and therefore which
 parser to attack next.
 
 ## Race rules
 
-- **Surface = 12 cells**: {ARM `m8g.metal-24xl` (Graviton4, EIP 3.92.205.222),
+- **Surface = 12 cells**: {ARM `m8g.metal-24xl` (Graviton4),
   x86 `m7i.metal-24xl`} × {GCC, Clang} × {random, canada, mesh}.
 - **Competitors**:
   - `ffc` — submodule `redis-performance/ffc.h`, C99 single-header.
   - `fast_float` — submodule `redis-performance/fast_float` @ branch `redis-perf/optim`,
-    **live-tracking** `upstream/main` (fastfloat/fast_float). We carry our edits on
-    top and open PRs upstream.
+    which tracked `upstream/main` (fastfloat/fast_float) while this file was being
+    written. It is now pinned at `46b2fba` and no longer tracks upstream (AGENTS.md).
 - **Canonical metric**: MB/s of the FIRST `fastfloat` row per dataset section
   (`findmax_fastfloat<char>`, from_chars→double) vs the `ffc` row. The 2nd
   `fastfloat` row (UTF-16, 2× volume) is **never** scored.
@@ -32,11 +35,13 @@ parser to attack next.
 
 ---
 
-## Official scoreboard — metal VMs (pending deployment)
+## Scoreboard history — bare-metal machines
 
-Numbers are canonical MB/s. Leader = higher MB/s. Gap = (leader−loser)/loser.
-**TODO**: capture on `m8g.metal-24xl` (3.92.205.222) and `m7i.metal-24xl`, both
-GCC + Clang, with the redirected build. Until then cells are empty.
+Numbers are canonical MB/s. Leader = higher MB/s. Gap = (leader−loser)/loser. The rounds
+below are in the order they were added, not by date; the most recent is the x86 table of
+2026-07-03. There is no single 12-cell board at one pair of commits: the ARM rounds are from
+June 2026 at older commits, and the x86 `m7i.metal` cells of the original plan were never
+captured after the start line (the later x86 rounds used other Intel machines).
 
 ### ARM — Round 2 (2026-06-01): ffc vs MERGED upstream fast_float (`ed86132`)
 
@@ -58,7 +63,7 @@ Clinger/compute path on short numbers, the documented non-starter zone for safe 
 
 ---
 
-### ARM — m8g.metal-24xl (Graviton4 / Neoverse V2) — Round 1 standings (`ip-172-31-55-171`)
+### ARM — m8g.metal-24xl (Graviton4 / Neoverse V2) — Round 1 standings (`redacted-arm64-neoverse-v2`)
 
 Canonical MB/s, stable (±0.1–1.8%). ffc `6ccc765`. fast_float advancing on
 `redis-perf/optim`. ffc leads every cell; fast_float is the primary attack target.
@@ -174,7 +179,7 @@ earlier local-laptop reads where ffc led random — that gap has flipped on meta
 
 ## Provisional reference — local laptop (NOT scored)
 
-Host `fco-tp`, Intel Core Ultra 7 155U. High variance (±5–26%, thermal/turbo),
+Host `redacted-x86_64-laptop`, Intel Core Ultra 7 155U. High variance (±5–26%, thermal/turbo),
 single-machine — for pipeline validation only, **not** the official scoreboard.
 Captured 2026-05-31, ffc `43e22b3` vs fast_float `7790aa6` (v8).
 
@@ -222,7 +227,7 @@ program.md Known Non-Starters). ffc itself is at its tuned ceiling on this surfa
 > (program.md). EXP-052/053 deltas carry the same caveat.
 
 
-## x86 — local fco-tp, CORE-PINNED (2026-06-02, reliable ±0.3%)
+## x86 — local redacted-x86_64-laptop, CORE-PINNED (2026-06-02, reliable ±0.3%)
 
 taskset -c 3 fixes the cross-run swing (±25%→±0.3%); local x86 is now usable for
 rigorous racing. ffc `6ccc765` vs merged-upstream fast_float `ed86132`.
@@ -244,10 +249,10 @@ digit-scan wins are already present on x86 via upstream).
 
 ## Update protocol
 
-On every **accepted** experiment, update the relevant cell(s) here and note the
-direction of the head-to-head gap (`Race Δ`) in the EXPERIMENTS.md entry.
+A maintainer adds a dated round here when both parsers are re-measured on a dedicated
+machine. The verdict on an experiment is decided by the loop in AGENTS.md, not by this file.
 
-## x86 exploration (2026-06-02, local fco-tp — NOT scored)
+## x86 exploration (2026-06-02, local redacted-x86_64-laptop — NOT scored)
 
 Local x86 (Core Ultra 7) is too noisy for rigorous racing: ffc gcc canada swung
 587→737 MB/s (±25%) across 3 runs. Median picture: ffc still leads all 6 cells on
@@ -255,7 +260,7 @@ x86 too (gcc canada ffc ~735 vs ff ~665 = +10%; the one run showing ff ahead was
 ffc low-outlier). No reliable small-win validation possible here.
 
 **Rigorous x86 racing needs the m7i metal VM** (stable ±0.2% like the ARM box). Its
-address isn't on record (only ARM EIP 3.92.205.222). Until then the x86 half of the
+address isn't on record (only the ARM machine was reachable). Until then the x86 half of the
 12-cell board stays unscored. ARM surface is exhausted for safe wins on both parsers.
 
 ## Build-technique experiments (2026-06-02, x86 pinned)
@@ -289,6 +294,9 @@ address isn't on record (only ARM EIP 3.92.205.222). Until then the x86 half of 
   both-parser sweet spot.**
 
 ## 15-reviewer panel decision (2026-06-02): fused/slim refactor
+
+(The reviewers' output was not retained; only this summary is. Its conclusion was reversed
+by measurement on 2026-06-03, see the update below.)
 
 Verdict: **BUILD-BRANCH-BUT-HOLD, Design A; do NOT open PR; drop B & C.**
 - Design C (slim public struct): DROP — breaks documented public parsed_number_string_t
@@ -334,7 +342,7 @@ noisy x86 laptop + ARM, not a property of the direction. Lemire then *encouraged
   +13/+23/+17%** (gnr1/spr +15–72% but contended). `exhaustive32` PASS. ARM post-fix profile:
   instr 18.09B→17.62B (below base), IPC 5.68→6.32 (above base) — captured both the
   elision and ILP recovery. Lab x86 nodes: clx1 Cascade Lake, icx2 Ice Lake, spr Emerald
-  Rapids, gnr1 Granite Rapids (via `sdp@192.168.2.x` lab bastion). See `experiments/EXP-059/`.
+  Rapids, gnr1 Granite Rapids. See `experiments/EXP-059/`.
 
 **Per current /goal: experiment-only, NO PR opened** (branch `exp059-noinline-coldpath` @ `b2f0686`).
 The marshaling cost is recoverable in **portable source** after all — the key was not the

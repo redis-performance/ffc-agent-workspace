@@ -1,98 +1,76 @@
-# EXP-NNN — YYYY-MM-DD — [Short Title]
+## EXP-NNN — YYYY-MM-DD — [target parser] short title — VERDICT
 
-## Status: IN PROGRESS
+<!-- Copy this block to the top of the list in experiments/EXPERIMENTS.md (newest first).
+     The loop, the accept rule and the verdicts are defined in AGENTS.md, "The optimization loop".
+     Write "unavailable" or "not run" with the reason where something was not done. Never leave
+     a number you did not measure. -->
 
----
+**Verdict**: ACCEPT / REJECT / PARK / no agreement
+**Target**: ffc | fast_float, and the row (dataset) the hypothesis is about
+**Hypothesis**: one falsifiable sentence
+**Files changed**: path and function
+**Machine**: generic label, CPU model, architecture, compiler and version, pinned core, load
+(`uptime`), frequency governor, `perf_event_paranoid`
+**Commits**: workspace, ffc, fast_float, harness
+**Agent**: tool, model and version of the coordinator and of the population
 
-## Selection Phase
+### Population round
 
-### Proposals
+| | |
+|---|---|
+| Members | N = 3, how they were started |
+| Records | `experiments/EXP-NNN/population/` (`brief.md`, `proposal-<n>.md`, `votes.md`) |
+| Vote | median rank and rank sum per proposal; blocking objections |
+| Agreed | yes, proposal n / no, after k revision rounds |
 
-| Agent | Model | Tier | Technique | Expected Gain | Confidence |
-|-------|-------|------|-----------|---------------|------------|
-| opus | claude-opus-4-7 | | | | |
-| sonnet | claude-sonnet-4-6 | | | | |
-| haiku | claude-haiku-4-5 | | | | |
+### Correctness gate
 
-Full proposals: `experiments/EXP-NNN/proposals/TIMESTAMP/`
+The commands run and their result (pass / fail, with the failing output).
 
-### Chair Decision
+### Benchmark
 
-**Winner**: [agent name]  
-**Hypothesis**: [one falsifiable sentence]  
-**Runner-up**: [agent, technique — why it didn't win]  
-**Park for later**: [technique, or "none"]
+A/A noise floor (same binary, k runs, `scripts/bench-compare.py --aa`):
 
----
+| Dataset | Row | Median MB/s | Noise floor % |
+|---------|-----|------------:|--------------:|
+| random | ffc | | |
+| canada | ffc | | |
+| mesh | ffc | | |
 
-## Implementation Phase
+Baseline against candidate, interleaved, k runs each (`scripts/bench-compare.py --baseline … --candidate …`):
 
-### Variants
+| Dataset | Row | Baseline MB/s | Candidate MB/s | Change % | Noise floor % | Outside the floor |
+|---------|-----|--------------:|---------------:|---------:|--------------:|-------------------|
+| random | target | | | | | |
+| canada | target | | | | | |
+| mesh | target | | | | | |
+| each | control | | | | | |
 
-| Variant | Model | Change summary | Correctness | Random MB/s |
-|---------|-------|---------------|-------------|-------------|
-| opus | claude-opus-4-7 | | pass/fail | |
-| sonnet-a | claude-sonnet-4-6 | | pass/fail | |
-| sonnet-b | claude-sonnet-4-6 | | pass/fail | |
+Result files: `experiments/EXP-NNN/bench-results/`
 
-**Winner variant**: [name] — [score] MB/s  
-Full variant diffs: `experiments/EXP-NNN/variants/TIMESTAMP/`
+**Improvement (step 7)**: yes / no, and which clause decided it.
 
----
+### Second verification
 
-## Step 1: Benchmark (winner variant vs baseline)
+Sampling profile of the two timed binaries (share of the target parser's symbols, baseline and
+candidate), or: `Profile: unavailable. <reason>. Needed: <what>.`
 
-| Dataset | Before (MB/s) | After (MB/s) | Δ% |
-|---------|--------------|--------------|-----|
-| random [0,1] | | | |
-| canada.txt | | | |
-| mesh.txt | | | |
+TMA classification, baseline and candidate separately, in the format of
+`docs/TMA-REPORTING.md`, or the tree with every category `unavailable` and the reason.
 
-Benchmark file: `experiments/EXP-NNN/bench-results/TIMESTAMP.txt`
+**Confirmed (step 9)**: yes / no / not attempted, and why.
 
----
+### cpu-perf consultation
 
-## Step 2: Profile (winner variant)
+Calls made (`library_status`, `ask`, …), source and version, what was learned, limits
+(`docs/PERFORMANCE-MCP.md`). If the server was unavailable: the attempt and the blocker.
 
-```
-# Top ffc symbols after change:
-N.N%  symbol_name  [ffc.h]
+### Decision
 
-perf stat:
-  IPC        : N.NN  (before: N.NN)
-  branch miss: N.NN% (before: N.NN%)
-```
+The verdict, the reason in one or two sentences, what was reverted or committed, and the paths
+that were considered and rejected.
 
-**New bottleneck classification**: [Tier N — reason] → feeds next selection round
+### Lessons
 
----
-
-## Decision
-
-**Status**: accept / reject / park  
-**Reason**: [one or two sentences — what the numbers showed]
-
-If rejected: add technique to "Known Non-Starters" in `.claude/program.md`.
-
----
-
-## Token Cost
-
-| Phase | Agent | Model | Tokens In | Tokens Out |
-|-------|-------|-------|-----------|------------|
-| select-propose | opus | claude-opus-4-7 | | |
-| select-propose | sonnet | claude-sonnet-4-6 | | |
-| select-propose | haiku | claude-haiku-4-5 | | |
-| select-chair | chair | claude-opus-4-7 | | |
-| implement | opus | claude-opus-4-7 | | |
-| implement | sonnet-a | claude-sonnet-4-6 | | |
-| implement | sonnet-b | claude-sonnet-4-6 | | |
-| **Total** | | | **0** | **0** |
-
-Full ledger: `experiments/token-ledger.tsv`
-
----
-
-## Lessons
-
-What this experiment revealed that applies to future attempts.
+What this round showed that applies to later ones. A permanent dead end also goes into
+"Known Non-Starters" in `.claude/program.md`.

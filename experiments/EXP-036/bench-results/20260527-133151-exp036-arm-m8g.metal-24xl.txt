@@ -1,5 +1,5 @@
 # EXP-036 final bench — code reverted to baseline
-# Date: 20260527-122631  Host: ip-172-31-55-171
+# Date: 20260527-122631  Host: redacted-arm64-neoverse-v2
 
 === CLANG 18.1.3 -march=native -DFFC_ROUNDS_TO_NEAREST ===
 --- random [0,1] ---

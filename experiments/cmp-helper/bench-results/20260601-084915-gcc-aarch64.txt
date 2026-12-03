@@ -1,5 +1,5 @@
 # ffc-agent-workspace RACE benchmark — 20260601-084915
-# host: ip-172-31-55-171  arch: aarch64  cpu: 0xd4f
+# host: redacted-arm64-neoverse-v2  arch: aarch64  cpu: 0xd4f
 # compiler: gcc (gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0)
 # ffc-commit: 6ccc765
 # fast_float-commit: 7790aa6   fast_float-base(upstream/main): 7790aa6

@@ -1,263 +1,218 @@
 # ffc-agent-workspace
 
-Performance optimization workspace for [ffc.h](https://github.com/redis-performance/ffc.h) —
-a C99 single-header port of Daniel Lemire's fast_float library.
+A workspace for measured, logged micro-optimization of two float parsers:
+[ffc.h](https://github.com/kolemannix/ffc.h), a C99 single-header port of fast_float (worked on
+through the fork [redis-performance/ffc.h](https://github.com/redis-performance/ffc.h)), and
+[fast_float](https://github.com/fastfloat/fast_float), the C++ reference. Each experiment changes
+one of them, the other is the control, and every experiment is logged, including the ones that
+failed.
 
-Goal: push parsing throughput beyond the current baseline through profiled,
-evidence-based micro-optimizations. Every experiment is logged; failures are as
-valuable as wins.
-
----
-
-## Upstream PRs merged
-
-Wins from this workspace that landed upstream, by project:
-
-| Project | Merged PRs | What |
-|---------|:----------:|------|
-| [fastfloat/fast_float](https://github.com/fastfloat/fast_float) | **4** | [#381](https://github.com/fastfloat/fast_float/pull/381) integer-scan unroll · [#382](https://github.com/fastfloat/fast_float/pull/382) 4-digit SWAR follow-up · [#383](https://github.com/fastfloat/fast_float/pull/383) parallel exhaustive sweeps (~75–88×) · [#387](https://github.com/fastfloat/fast_float/pull/387) lazy-spans hot path (landed via the maintainer's `[[unlikely]]` variant of our [#386](https://github.com/fastfloat/fast_float/pull/386)) |
-| [kolemannix/ffc.h](https://github.com/kolemannix/ffc.h) (ffc upstream) | **3** | [#23](https://github.com/kolemannix/ffc.h/pull/23) 4-digit SWAR follow-up in `ffc_loop_parse_if_eight_digits` · [#25](https://github.com/kolemannix/ffc.h/pull/25) AArch64 shift-add+2× unroll · [#26](https://github.com/kolemannix/ffc.h/pull/26) vk float-slow-path fix · open: [#24](https://github.com/kolemannix/ffc.h/pull/24) nine micro-opts (mergeable, awaiting re-review) |
-| [redis/hiredis](https://github.com/redis/hiredis) | **1** | [#1328](https://github.com/redis/hiredis/pull/1328) ffc as the RESP3 double parser (locale-correct, ~4× faster) — inherited transitively by hiredis-py / redis-py |
-
-**Total: 8 merged PRs** (7 authored from this workspace + fast_float #387, the maintainer's reimplementation of our #386). 1 ffc PR ([#24](https://github.com/kolemannix/ffc.h/pull/24)) still open. (fast_float [#384](https://github.com/fastfloat/fast_float/issues/384) is an open *issue* — the GCC short-float marshaling discussion — not a PR.)
+The rules for agents are in [AGENTS.md](AGENTS.md). They are the same for Codex and for Claude
+Code. If you are not a maintainer, start with [docs/PARTICIPANTS.md](docs/PARTICIPANTS.md).
 
 ---
 
-## Optimization Pipeline
+## The optimization loop
 
-Population-based selection AND implementation, inspired by AutoKernel (arXiv:2603.21331).
+Defined once, in [AGENTS.md](AGENTS.md#the-optimization-loop). In short:
 
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│  PROFILE  →  classify bottleneck  →  pick tier from program.md          │
-└───────────────────────────┬─────────────────────────────────────────────┘
-                            │
-                ┌───────────▼───────────┐
-                │   SELECTION PHASE     │
-                │  3 proposer agents    │  ← opus / sonnet / haiku (parallel)
-                │  each proposes next   │
-                │  experiment           │
-                └───────────┬───────────┘
-                            │
-                ┌───────────▼───────────┐
-                │   CHAIR AGENT         │  ← opus reads all 3 proposals
-                │  picks winning        │
-                │  hypothesis           │
-                └───────────┬───────────┘
-                            │
-          ┌─────────────────▼──────────────────┐
-          │       IMPLEMENTATION PHASE          │
-          │  3 implementer agents in parallel   │  ← opus / sonnet-a / sonnet-b
-          │  each produces a unified diff       │
-          │  applied to a fresh ffc/src/ copy   │
-          └──┬──────────────┬──────────────┬───┘
-             │              │              │
-         variant-1      variant-2      variant-3
-        correctness    correctness    correctness
-        + benchmark    + benchmark    + benchmark
-             │              │              │
-          pass/fail      pass/fail      pass/fail
-             └──────────────┴──────────────┘
-                            │
-                    best passing variant
-                            │
-                ┌───────────▼───────────┐
-                │  MULTI-STAGE VERIFY   │
-                │  Stage 1: unit tests  │
-                │  Stage 2: supplemental│
-                │  Stage 3: exhaustive  │
-                └───────────┬───────────┘
-                            │
-                ┌───────────▼───────────┐
-                │  STEP 1: BENCHMARK    │  all 3 datasets vs baseline
-                └───────────┬───────────┘
-                            │
-                ┌───────────▼───────────┐
-                │  STEP 2: PROFILE      │  classify new bottleneck
-                └───────────┬───────────┘
-                            │
-               ┌────────────┴────────────┐
-               │                         │
-           ACCEPT                     REJECT
-      git commit ffc/src/         git checkout ffc/src/
-      log + update SUMMARY        log reason + update
-                                  Known Non-Starters
-               └────────────┬────────────┘
-                            │
-                   log token cost to
-                   token-ledger.tsv
-                   → next iteration
+idea ─► coordinator ─► population of N proposers (N odd, default 3)
+                              │
+                            vote ── no agreement ──► revise (at most twice)
+                              │ agreed
+                    correctness gate, then benchmark
+                    (baseline and candidate interleaved, against the A/A noise floor)
+                              │
+                 improvement? ── no ──► discard, log REJECT, new round
+                              │ yes
+                 second empirical verification (profile or top-down breakdown)
+                              │
+                  confirmed? ── no ──► back to the population once, then PARK
+                              │ yes
+                            ACCEPT
 ```
 
-Two-step validation is mandatory before accepting any change:
+The thresholds, the vote rule and the records each round must leave are in that section and
+nowhere else. The coordinator's procedure is the `optimize` skill
+(`.claude/skills/optimize/SKILL.md`; Codex finds the same file through `.agents/skills`).
 
-| Step | Tool | Signal |
-|------|------|--------|
-| 1 — Benchmark | `simple_fastfloat_benchmark` | MB/s, Mfloat/s vs fastfloat baseline |
-| 2 — Profile | `perf record -g` + `perf report` | Hot symbols, % CPU, IPC |
-
-A result that wins in benchmark but reveals a new bottleneck in profile is a partial
-win — document it and keep going.
+**How much of this has been run.** The loop in this form was written down on 2026-12-03.
+Experiments EXP-001 to EXP-064 predate it: each was run by one agent session, with a benchmark
+and, for some, a profile note. An earlier design in this repository (three proposers, a single
+"chair" agent, three implementers, driven by scripts that called a model API) was never
+executed and has been removed. Population rounds that have actually been run are the ones with
+an `experiments/<EXP>/population/` folder; at the time of writing there is none.
 
 ---
 
-## Current State (post EXP-042, 2026-05-27)
+## What is measured, and what is not
 
-Dedicated bare-metal servers, GCC 13 `-march=native -O3 -DFFC_ROUNDS_TO_NEAREST`.
+The benchmark is [simple_fastfloat_benchmark](https://github.com/lemire/simple_fastfloat_benchmark)
+with ffc added by one patch. For each dataset (`random`, `canada`, `mesh`) it times several
+parsers in turn and prints one row per parser. A result is the changed parser's own row, in
+MB/s, against the same row of the baseline binary.
 
-### x86 — Intel Xeon Platinum 8488C (m7i.metal-24xl)
+The harness as a whole is the wrong yardstick: **ffc is about 3% of the harness's parsing
+time** on each dataset; the rest goes to strtod, abseil, fast_float and the others. A profile or
+a top-down breakdown of the whole process barely moves when ffc alone changes, so read the
+parser's symbols and the parser's row.
 
-| Dataset | ffc MB/s | fastfloat MB/s | Δ% |
-|---------|----------|----------------|----|
-| random [0,1] | **2018** | 2018 | ≈0% |
-| canada.txt | **1676** | 1416 | **+18% (ffc leads)** |
-| mesh.txt | **1741** | 1134 | **+54% (ffc leads)** |
+---
 
-### ARM — Graviton4 (m8g.metal-24xl), GCC 13
+## Upstream pull requests merged
 
-| Dataset | ffc MB/s | fastfloat MB/s | Δ% |
-|---------|----------|----------------|----|
-| random [0,1] | **1927** | 1088 | **+77% (ffc leads)** |
-| canada.txt | **1737** | 889 | **+95% (ffc leads)** |
-| mesh.txt | **1741** | 501 | **+247% (ffc leads)** |
+Checked against GitHub on 2026-12-03.
 
-### ARM — Graviton4 (m8g.metal-24xl), Clang 18 (ongoing gap-closure campaign)
+| Project | Merged | Pull requests |
+|---------|:------:|------|
+| [fastfloat/fast_float](https://github.com/fastfloat/fast_float) | **5** | [#381](https://github.com/fastfloat/fast_float/pull/381) integer-scan unroll · [#382](https://github.com/fastfloat/fast_float/pull/382) 4-digit SWAR follow-up (clang) · [#383](https://github.com/fastfloat/fast_float/pull/383) parallel exhaustive sweeps · [#387](https://github.com/fastfloat/fast_float/pull/387) lazy spans on the hot path, written by the maintainer as a variant of this workspace's [#386](https://github.com/fastfloat/fast_float/pull/386), which was closed unmerged · [#398](https://github.com/fastfloat/fast_float/pull/398) 4-digit SWAR on GCC and rounding-probe reorder |
+| [kolemannix/ffc.h](https://github.com/kolemannix/ffc.h) | **4** | [#23](https://github.com/kolemannix/ffc.h/pull/23) 4-digit SWAR follow-up · [#24](https://github.com/kolemannix/ffc.h/pull/24) nine micro-optimizations · [#25](https://github.com/kolemannix/ffc.h/pull/25) AArch64 shift-add and 2x unroll · [#26](https://github.com/kolemannix/ffc.h/pull/26) float slow-path value-kind fix |
+| [redis/hiredis](https://github.com/redis/hiredis) | **1** | [#1328](https://github.com/redis/hiredis/pull/1328) ffc as the RESP3 double parser |
 
-| Dataset | ffc Clang MB/s | ffc GCC MB/s | Clang vs GCC |
-|---------|---------------|-------------|--------------|
-| random [0,1] | **1613** | 1933 | −16.6% |
-| canada.txt | **1420** | 1737 | −18.2% |
-| mesh.txt | **1395** | 1741 | −19.9% |
+**10 merged**: 9 written in this workspace, plus fast_float #387. Closed without merging:
+fast_float #386 (superseded by #387) and ffc.h
+[#31](https://github.com/kolemannix/ffc.h/pull/31). fast_float
+[#384](https://github.com/fastfloat/fast_float/issues/384) is an issue, not a pull request.
 
-EXP-044 (2x SWAR loop unroll as while≥16 + if≥8 for Clang/AArch64) closed the random i/f gap from 26 instructions to 4.
-EXP-042 (shift-add asm for exponent accumulator) cut the random gap from −27% to −21%.
+hiredis #1328: with the same copy and NUL-termination on both paths, the double parse is about
+4x faster than glibc `strtod` (x86 +306% to +344%, ARM +251% to +411%;
+[experiments/HIREDIS-FFC.md](experiments/HIREDIS-FFC.md)). Earlier figures of 7x to 10x in that
+file are from a prototype that skipped the copy and are not the merged change.
 
-Note: EXP-034 corrected the ARM baseline — previous ARM numbers (1820/1673/1656) were
-measured without `-DFFC_ROUNDS_TO_NEAREST`, missing EXP-030's compile-time macro benefit.
+---
 
-Baselines: `experiments/EXP-001/bench-results/`
+## Measured results
+
+All of these were measured by the maintainers on dedicated bare-metal servers, with the
+commands in this repository. They are not comparable with a laptop or with each other across
+machines. The full history, with every round, is in [experiments/RACE.md](experiments/RACE.md).
+
+### Most recent: x86, 2026-07-03, at the current pins
+
+ffc `ff899f5`, fast_float `46b2fba`; GCC, pinned core, median of 7 interleaved runs, MB/s.
+
+| Machine | Dataset | ffc | fast_float | Leader |
+|---|---|---:|---:|---|
+| Ice Lake | random | 1290.8 | 1398.1 | fast_float +8.3% |
+| Ice Lake | canada | 1123.4 | 1140.7 | fast_float +1.5% |
+| Ice Lake | mesh | 1023.6 | 917.1 | ffc +11.6% |
+| Granite Rapids | random | 2146.0 | 2433.4 | fast_float +13.4% |
+| Granite Rapids | canada | 1862.3 | 1955.9 | fast_float +5.0% |
+| Granite Rapids | mesh | 1547.5 | 1427.0 | ffc +8.4% |
+| Cascade Lake | random | 1127.7 | 1392.3 | fast_float +23.5% |
+| Cascade Lake | canada | 1064.5 | 1226.5 | fast_float +15.2% |
+| Cascade Lake | mesh | 893.5 | 837.0 | ffc +6.8% |
+
+Source: the table of that date in `experiments/RACE.md` (which also has the clang cells); raw
+runs in `experiments/EXP-062/bench-results/*COMBO*`.
+No ARM measurement exists at the current pins.
+
+### Earlier: 2026-05-27, ffc after EXP-033/EXP-034, GCC 13
+
+Before fast_float received this workspace's changes, so these gaps no longer hold.
+
+| Machine | Dataset | ffc MB/s | fast_float MB/s | ffc vs fast_float |
+|---|---|---:|---:|---|
+| x86 Sapphire Rapids | random | 2018 | 2018 | 0% |
+| x86 Sapphire Rapids | canada | 1676 | 1416 | +18% |
+| x86 Sapphire Rapids | mesh | 1741 | 1134 | +54% |
+| ARM Neoverse-V2 | random | 1927 | 1088 | +77% |
+| ARM Neoverse-V2 | canada | 1737 | 889 | +95% |
+| ARM Neoverse-V2 | mesh | 1726 | 501 | +244% |
+
+Sources: `experiments/EXP-033/bench-results/20260527-160000-metal-x86-m7i.metal-24xl.txt` (the
+file does not record the compiler or its flags) and
+`experiments/EXP-034/bench-results/20260527-110759-variant-gcc-march-arm-m8g.metal-24xl.txt`.
 
 ---
 
 ## Experiments
 
-All experiments are logged in [`experiments/EXPERIMENTS.md`](experiments/EXPERIMENTS.md).
-[`experiments/SUMMARY.md`](experiments/SUMMARY.md) is the single source of truth for status.
+[experiments/EXPERIMENTS.md](experiments/EXPERIMENTS.md) is the log, newest entry first.
+[experiments/SUMMARY.md](experiments/SUMMARY.md) has one row per numbered experiment.
 
 | Status | Count |
-|--------|-------|
-| Accepted | 15 |
-| Rejected | 37 |
-| Parked | 1 |
-| In Progress | 0 |
+|--------|------:|
+| Accepted | 19 |
+| Rejected | 43 |
+| Parked | 2 |
+| Total (EXP-001 to EXP-064) | 64 |
 
-The workspace is now a **race** between two mutable parsers, `ffc` and `fast_float`
-(forked at `redis-performance/fast_float`, live-tracking upstream main). See
-[`experiments/RACE.md`](experiments/RACE.md) for the 12-cell head-to-head leaderboard.
+All 64 predate the loop in `AGENTS.md`. Of the 19 accepted, one (EXP-059) has retained profile
+files and a top-down capture; the others were accepted on timing, most with the benchmark's own
+instruction and cycle counts and no retained profile. `experiments/SUMMARY.md` says which is
+which. Some headline numbers in older entries were later corrected in place (EXP-050, EXP-001);
+the corrections are in the entries.
 
 ---
 
-## Workspace Layout
+## Layout
 
 ```
-ffc/                            ffc.h source (submodule — redis-performance/ffc.h)
-  src/                          Edit these files; run `make -C ffc ffc.h` to regenerate
-    parse.h                     Main parsing logic — primary optimization target
-    ffc.h                       Core algorithm
-    common.h                    SIMD detection, inline helpers
-    bigint.h                    Slow path (Eisel-Lemire fallback)
-simple_fastfloat_benchmark/     Lemire's benchmark suite (submodule, pinned to a public commit)
-  benchmarks/benchmark.cpp      ffc wired in via ENABLE_FFC, by the patch below
+AGENTS.md                       The rules, including the optimization loop
+.claude/CLAUDE.md               Imports AGENTS.md for Claude Code
+.claude/skills/<name>/SKILL.md  Skills: optimize, bench, profile, review-fastfloat
+.agents/skills                  Symbolic link to .claude/skills, for Codex
+.claude/program.md              Catalogue of techniques and known non-starters
+.mcp.json, .codex/config.toml   The four MCP servers, for Claude Code and for Codex
+ffc/                            Submodule, pinned. Edit src/*.h; `make -C ffc ffc.h` regenerates ffc.h
+fast_float/                     Submodule, pinned. Edit include/fast_float/*.h
+simple_fastfloat_benchmark/     Submodule: the benchmark harness, pinned to a public commit
+  data/                         canada.txt, mesh.txt
 patches/
   simple_fastfloat_benchmark-ffc.patch   The only change to the harness; applied and verified
                                 by scripts/harness-prepare.sh, never edited
-  data/                         canada.txt, mesh.txt, random generators
 experiments/
-  EXPERIMENTS.md                Append-only experiments log
-  SUMMARY.md                    Status table (keep in sync with README counts above)
-  TEMPLATE.md                   Copy-paste template for new entries
-  token-ledger.tsv              Machine-readable token cost per agent per phase
-  EXP-NNN/                      One folder per experiment
-    bench-results/              Timestamped benchmark output files (BASELINE + post)
-    profile-results/            Timestamped perf.data files
-    proposals/                  3 proposals + chair decision
-    variants/                   3 implementation diffs + bench results
+  EXPERIMENTS.md                The log, newest first
+  SUMMARY.md                    Status of each numbered experiment
+  RACE.md                       Head-to-head history
+  TEMPLATE.md                   Template for a new log entry
+  <EXP>/population/             brief, proposals and votes of a population round
+  <EXP>/bench-results/          Result files written by scripts/run-bench.sh
 scripts/
   harness-prepare.sh            Patch the harness and verify its content hash (--check: verify only)
-  build-bench.sh                Regenerate ffc.h + rebuild benchmark
-  run-bench.sh                  Run all benchmark datasets, save output
-  bench-compare.py              A/A noise floor; baseline vs candidate against it
-  run-profile.sh                perf record + report on benchmark binary
-  select.sh                     Selection phase: 3 proposers + chair (parallel)
-  implement.sh                  Implementation phase: 3 variants + best-wins (parallel)
-  agent-run.sh                  Agent-agnostic shim (AGENT=claude|codex|aider)
-.claude/
-  CLAUDE.md                     Agent instructions (workflow, rules)
-  program.md                    Tiered optimization playbook (Tiers 1–6, bottleneck table)
-  skills/
-    optimize.md                 Full loop orchestration skill
-    select.md                   Proposer agent prompt (one of three)
-    chair.md                    Chair agent prompt (picks winning proposal)
-    implement.md                Implementer agent prompt (one of three variants)
-    bench.md                    Benchmark runner skill
-    profile.md                  Profiling skill
-.workspace-memory/
-  MEMORY.md                     Persistent memory index (committed, agent-backend-agnostic)
+  build-bench.sh                Regenerate ffc.h and build the benchmark
+  run-bench.sh                  Time the three datasets, write a result file
+  bench-compare.py              A/A noise floor; baseline against candidate
+  run-profile.sh                perf stat and perf record of the benchmark binary
+  test-fast_float.sh            Correctness gate for a fast_float change
+  mcp-serve.sh                  Starts the MCP servers at pinned versions
+  pyroscope.py, topdown_shared.py   Clients for the two optional shared services
+docs/                           PARTICIPANTS, MCP-SETUP, PERFORMANCE-MCP, TMA-REPORTING,
+                                BASELINES, PYROSCOPE, TOPDOWN-SHARED
+hiredis/, redis-clients/        Submodules and scripts of the downstream hiredis work
+.workspace-memory/              Notes left by earlier maintainer sessions; background, not rules
 ```
 
 ---
 
-## Quick Start
-
-Not a maintainer? [docs/PARTICIPANTS.md](docs/PARTICIPANTS.md) has the same loop for a machine
-of your own, with the noise floor, the correctness gate and what to do without `perf` access.
-[docs/BASELINES.md](docs/BASELINES.md) has reference TMA runs to compare against.
+## Quick start
 
 ```bash
 git clone --recurse-submodules https://github.com/redis-performance/ffc-agent-workspace.git
 cd ffc-agent-workspace
 
-# Build benchmark with ffc wired in (patches and verifies the harness first)
-./scripts/build-bench.sh
-
-# Correctness gate: before any measurement
-make -C ffc test
-
-# Step 1: get baseline numbers
-./scripts/run-bench.sh
-
-# Step 2: profile
-./scripts/run-profile.sh
-
-# Edit ffc/src/parse.h (or other src files), then:
-make -C ffc ffc.h
-./scripts/build-bench.sh
-./scripts/run-bench.sh      # compare
-./scripts/run-profile.sh    # verify bottleneck shifted
+scripts/build-bench.sh          # patches and verifies the harness, then builds
+make -C ffc test                # correctness gate, before any measurement
+EXP=EXP-XY-01 scripts/run-bench.sh
 ```
 
----
-
-## Inspiration
-
-This workspace was directly inspired by **AutoKernel: Autonomous GPU Kernel Optimization via Iterative Agent-Driven Search** (Jaber & Jaber, RightNow AI, arXiv:2603.21331, 2026).
-
-AutoKernel demonstrated that "the workflow of an expert kernel engineer is itself a simple loop: write a candidate, benchmark it, keep improvements, discard regressions, repeat" — and that mechanizing this pattern through autonomous agents transforms weeks of expert work into overnight automated processes. We apply the same loop to CPU float parsing instead of GPU kernels.
-
-Key design choices borrowed from AutoKernel:
-- **Immutable benchmark harness** — the benchmark is never modified by the agent, preventing gaming
-- **Multi-stage correctness before any performance measurement** — broken code is never benchmarked
-- **Git as experiment ledger** — accept = commit advances, reject = `git reset --hard HEAD~1`
-- **Tiered optimization playbook** (`.claude/program.md`) — structured catalogue of techniques by expected gain
-- **Bottleneck classification** — profile output classified into actionable categories to steer next tier
-- **Move-on criteria** — prevents over-investment in diminishing returns
+Then follow [docs/PARTICIPANTS.md](docs/PARTICIPANTS.md) for the noise floor, the interleaved
+comparison and what to do without `perf` access. [docs/BASELINES.md](docs/BASELINES.md) has
+reference top-down runs to compare a capture against.
 
 ---
 
-## References
+## Background
 
-- Jaber & Jaber, [AutoKernel: Autonomous GPU Kernel Optimization via Iterative Agent-Driven Search](https://arxiv.org/abs/2603.21331), arXiv, 2026 ← **direct inspiration for this workspace**
+The single-agent form of the loop used for EXP-001 to EXP-064 (an unedited benchmark harness,
+correctness before measurement, the repository history as the ledger, a catalogue of
+techniques) follows AutoKernel: Jaber & Jaber,
+[Autonomous GPU Kernel Optimization via Iterative Agent-Driven Search](https://arxiv.org/abs/2603.21331),
+arXiv, 2026.
+
 - Daniel Lemire, [Number Parsing at a Gigabyte per Second](https://arxiv.org/abs/2101.11408), SPE 51(8), 2021
 - Noble Mushtak, Daniel Lemire, [Fast Number Parsing Without Fallback](https://arxiv.org/abs/2212.06644), SPE 53(7), 2023
-- [fast_float C++ reference implementation](https://github.com/fastfloat/fast_float)
-- [Benchmark suite](https://github.com/lemire/simple_fastfloat_benchmark)
+- [fast_float](https://github.com/fastfloat/fast_float)
+- [simple_fastfloat_benchmark](https://github.com/lemire/simple_fastfloat_benchmark)

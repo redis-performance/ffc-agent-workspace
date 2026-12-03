@@ -1,4 +1,4 @@
-NODE=redis-gnr1 CXX=c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+NODE=redacted-x86_64-gnr1 CXX=c++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
 RESULT std=17 ds=random v=base reps=300 sec=0.38492
 RESULT std=17 ds=random v=p386 reps=300 sec=0.35199
 RESULT std=17 ds=random v=p387 reps=300 sec=0.34726
@@ -17,5 +17,5 @@ RESULT std=20 ds=mesh v=p387 reps=2000 sec=0.83631
 RESULT std=20 ds=canada v=base reps=400 sec=0.57478
 RESULT std=20 ds=canada v=p386 reps=400 sec=0.48103
 RESULT std=20 ds=canada v=p387 reps=400 sec=0.48168
-BENCH_DONE redis-gnr1
+BENCH_DONE redacted-x86_64-gnr1
 rc=0 gnr1

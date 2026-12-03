@@ -21,4 +21,4 @@ Two distinct code paths therefore needed exhaustive coverage:
 | Graviton4 | ARM | 96 | clang 18.1.3 | **AArch64 2× unroll** + 4-digit | all ok (135.95s) |
 
 Logs in `exhaustive-logs/`. Intel fleet reached non-interactively via
-`scripts/intelx.sh`; ARM via `~/.ssh/benchmarksredislabsus-east-1.pem`.
+a maintainer-only access script that is not part of this repository.

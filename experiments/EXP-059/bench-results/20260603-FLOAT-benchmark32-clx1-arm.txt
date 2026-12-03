@@ -1,8 +1,8 @@
 ######## clx1 Cascade Lake — FLOAT (benchmark32, EXP-059) ########
 ######## ARM Graviton4 — FLOAT (benchmark32, EXP-059) ########
-node=ip-172-31-55-171 arch=aarch64 pin=3
+node=redacted-arm64-neoverse-v2 arch=aarch64 pin=3
 CC    DS      | base_ff   patch_ff  dFF%    | ffc(base/patch)
-node=redis-clx1 arch=x86_64 pin=3
+node=redacted-x86_64-clx1 arch=x86_64 pin=3
 CC    DS      | base_ff   patch_ff  dFF%    | ffc(base/patch)
 gcc   random  | 1112.84   1913.83   +71.98  | 1584.65/1609.39
 gcc   canada  | 946.06    1615.55   +70.77  | 1374.01/1377.21
@@ -17,5 +17,5 @@ clang random  | 527.42    554.90    +5.21   | 538.85/538.57
 clang canada  | 446.12    517.37    +15.97  | 510.37/468.90
 clang mesh    | 280.43    312.47    +11.43  | 318.24/285.49
 [1]-  Done                    ( echo "######## clx1 Cascade Lake — FLOAT (benchmark32, EXP-059) ########"; $RSH clx1 "BP=bench32 CCS='gcc clang' PIN=3 bash ~/ffc-race/interleave.sh" 2>&1 )
-[2]+  Done                    ( echo "######## ARM Graviton4 — FLOAT (benchmark32, EXP-059) ########"; $ARM ubuntu@3.92.205.222 "BP=bench32 CCS='gcc clang' PIN=3 bash ~/ffc-race/interleave.sh" 2>&1 )
+[2]+  Done                    ( echo "######## ARM Graviton4 — FLOAT (benchmark32, EXP-059) ########"; $ARM redacted-arm64-neoverse-v2 "BP=bench32 CCS='gcc clang' PIN=3 bash ~/ffc-race/interleave.sh" 2>&1 )
 === float interleave done ===

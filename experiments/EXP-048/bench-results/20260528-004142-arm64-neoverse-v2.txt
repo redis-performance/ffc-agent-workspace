@@ -1,5 +1,5 @@
 === EXP-048: __attribute__((uninitialized)) on before/frac_end_local for Clang/AArch64 ===
-Host: ip-10-0-7-254 (AWS m8g.metal-24xl, Graviton4/Neoverse V2)
+Host: redacted-arm64-neoverse-v2 (AWS m8g.metal-24xl, Graviton4/Neoverse V2)
 Date: 2026-05-28
 
 --- CLANG 18 (-march=native -O3 -DFFC_ROUNDS_TO_NEAREST) ---

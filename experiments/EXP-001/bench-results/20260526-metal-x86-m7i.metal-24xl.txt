@@ -1,4 +1,4 @@
-# ===== HOST: ip-172-31-62-214  ARCH: x86_64 =====
+# ===== HOST: redacted-x86_64-m7i-metal  ARCH: x86_64 =====
 # CPU: Intel(R) Xeon(R) Platinum 8488C
 # Date: 20260526T153854Z
 

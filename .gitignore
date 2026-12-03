@@ -2,8 +2,8 @@
 simple_fastfloat_benchmark/build/
 ffc/out/
 
-# perf data (large binary files)
-approaches/profile-results/*.data
+# perf data (large binary files); scripts/run-profile.sh writes it here
+experiments/profile-results/
 
 # Local claude settings (credentials, env vars)
 .claude/settings.local.json

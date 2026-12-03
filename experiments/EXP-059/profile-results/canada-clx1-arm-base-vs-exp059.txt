@@ -1,13 +1,13 @@
 ######## clx1 canada (EXP-059) ########
 ######## ARM canada (EXP-059) ########
-==== node=ip-172-31-55-171 arch=aarch64 dataset=canada pin=3 ====
+==== node=redacted-arm64-neoverse-v2 arch=aarch64 dataset=canada pin=3 ====
 ---- base: perf stat ----
     55036272616      instructions                     #    5.09  insn per cycle              (80.07%)
     10811531143      cycles                                                                  (80.10%)
     10390420139      branches                                                                (80.10%)
     57179881      branch-misses                    #    0.55% of all branches             (80.15%)
     3.874655803 seconds time elapsed
-==== node=redis-clx1 arch=x86_64 dataset=canada pin=3 ====
+==== node=redacted-x86_64-clx1 arch=x86_64 dataset=canada pin=3 ====
 ---- base: record+annotate findmax_fastfloat<char> (top self instrs) ----
        40.15 :   33f44:  stp     x7, x12, [sp, #136]
        19.96 :   33f5c:  ldp     x3, x27, [sp, #40]
@@ -59,5 +59,5 @@
                 ---findmax_ffc
          3.31%  bench-patch-gcc  bench-patch-gcc       [.] findmax_fastfloat<char>
 [1]-  Done                    ( echo "######## clx1 canada (EXP-059) ########"; $RSH clx1 "PASS='\REDACTED_LAB_PW' DS=canada PIN=3 bash ~/ffc-race/profile.sh" 2>&1 | grep -vE "Warning|kernel|sampl" )
-[2]+  Done                    ( echo "######## ARM canada (EXP-059) ########"; $ARM ubuntu@3.92.205.222 "DS=canada PIN=3 bash ~/ffc-race/profile.sh" 2>&1 | grep -vE "Warning|kernel|sampl" )
+[2]+  Done                    ( echo "######## ARM canada (EXP-059) ########"; $ARM redacted-arm64-neoverse-v2 "DS=canada PIN=3 bash ~/ffc-race/profile.sh" 2>&1 | grep -vE "Warning|kernel|sampl" )
 === canada profiles done ===
