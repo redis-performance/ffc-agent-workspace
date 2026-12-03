@@ -17,7 +17,7 @@ ffc_tma.cpp:12: warning: "FFC_IMPL" redefined
    12 | #define FFC_IMPL
       | 
 <command-line>: note: this is the location of the previous definition
-NODE=redis-icx2
+NODE=redacted-x86_64-icx2
 RESULT ds=random v=base sec=0.56787
 RESULT ds=random v=new sec=0.56413
 RESULT ds=mesh v=base sec=1.38324

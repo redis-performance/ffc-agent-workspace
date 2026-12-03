@@ -1,5 +1,5 @@
 # EXP-037: do-while loop restructuring — Clang 18, AArch64 Graviton4 (m8g.metal-24xl)
-# Host: ubuntu@3.92.205.222
+# Host: redacted-arm64-neoverse-v2
 # Compiler: clang-18 -march=native -O3 -DFFC_ROUNDS_TO_NEAREST
 # Status: REJECTED — regression on GCC, no improvement on Clang
 #

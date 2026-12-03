@@ -5,6 +5,10 @@ metadata:
   type: feedback
 ---
 
+Historical: the owner's directives for the autonomous sessions of June 2026. They are not
+current rules. Today nothing is proposed upstream unless a maintainer asks (AGENTS.md,
+"Before going upstream"), and every round is reported, rejected ones included.
+
 For the autonomous race-optimization sessions (started 2026-06-01):
 
 - **Work continuously** through optimization experiments; don't stop to ask after
@@ -16,7 +20,7 @@ For the autonomous race-optimization sessions (started 2026-06-01):
   still get logged to EXPERIMENTS.md, but don't surface them in summaries to the user.
 
 **Why:** the user wants a high signal-to-noise overnight run — accepted wins only,
-no interruptions, no premature upstreaming.
+no interruptions.
 
 **How to apply:** run the full profile→implement→test→bench→commit/revert loop
 autonomously, commit accepted changes, log everything, and report a concise

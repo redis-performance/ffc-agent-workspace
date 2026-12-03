@@ -1,5 +1,5 @@
 === ICX2 (Ice Lake, x86 WIN) — mesh ===
-==== node=redis-icx2 arch=x86_64 dataset=mesh pin=3 ====
+==== node=redacted-x86_64-icx2 arch=x86_64 dataset=mesh pin=3 ====
 ---- base: perf stat ----
     18,878,388,233      instructions                     #    4.28  insn per cycle            
     4,409,920,190      cycles                                                                

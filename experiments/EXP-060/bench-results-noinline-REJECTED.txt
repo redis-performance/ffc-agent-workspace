@@ -1,7 +1,7 @@
-#### gnr1 redis-gnr1 ####
-#### icx2 redis-icx2 ####
-#### spr sas-spr-comp ####
-#### clx1 redis-clx1 ####
+#### gnr1 redacted-x86_64-gnr1 ####
+#### icx2 redacted-x86_64-icx2 ####
+#### spr redacted-x86_64-spr ####
+#### clx1 redacted-x86_64-clx1 ####
   mesh    base 0.9155s  patch 1.0505s  -14.74%
   mesh    base 0.9258s  patch 1.1056s  -19.42%
   mesh    base 1.4190s  patch 1.4749s  -3.94%

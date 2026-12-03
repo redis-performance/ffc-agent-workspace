@@ -8,7 +8,7 @@ ffc_tma.cpp:12: warning: "FFC_IMPL" redefined
    12 | #define FFC_IMPL
       | 
 <command-line>: note: this is the location of the previous definition
-NODE=redis-icx2 CC=cc (Ubuntu 11.4.0-2ubuntu1~20.04) 11.4.0
+NODE=redacted-x86_64-icx2 CC=cc (Ubuntu 11.4.0-2ubuntu1~20.04) 11.4.0
 RESULT ds=random v=base sec=0.56848
 RESULT ds=random v=new sec=0.55191
 RESULT ds=mesh v=base sec=1.38483

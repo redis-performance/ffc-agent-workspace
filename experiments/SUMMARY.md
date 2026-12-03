@@ -1,7 +1,15 @@
-# Approach Summary — ffc vs fast_float race
+# Experiment summary — ffc and fast_float
 
-Single source of truth for all optimization attempt status.
-Keep `README.md` counts and `experiments/RACE.md` cells in sync whenever this table changes.
+One row per numbered experiment. 64 rows: 19 accepted, 43 rejected, 2 parked; the README
+carries the same counts. The numbers in the fourth column are each entry's own headline and are
+not comparable across rows (different machines, compilers and sessions).
+
+Every experiment here predates the loop in [AGENTS.md](../AGENTS.md) (written 2026-12-03): none
+has population records, and none has a TMA classification from topdown-profiler. The statuses
+are the ones given at the time, under the looser rule of the time; "Evidence retained" below
+says what each accepted experiment can still show. Experiments run in June 2026 without a
+number (`experiments/ff-*`, `pr24-merge-validation`) have their own `RESULTS.md` and are not
+counted here.
 
 **Parser**: EXP-001 … EXP-048 all target **ffc** (the workspace optimized ffc in
 isolation before the race began at EXP-049). From EXP-049 onward, prefix the `Title`
@@ -14,13 +22,14 @@ target. The `Target` column below denotes the dataset/arch/compiler focus, not t
 | EXP-063 | `[fast_float]` Clinger gate reorder: mantissa bound before rounds_to_nearest probe | gcc+clang x86 | solo icx2 +2.9/+1.4/+1.8 (r/c/m); accepted stacked with EXP-062 (see combo) | **Accepted** | 2026-07-03 |
 | EXP-062 | `[fast_float]` ungate 4-digit SWAR follow-up on GCC (drop __clang__ gate) | gcc-x86 | solo: canada +8.5..+16.6%, mesh +5.6..+17.0% across 3 uarchs; **combo w/ EXP-063: icx2 +2.4/+15.1/+11.6, no gcc regressions — gcc canada cell FLIPS to fast_float on all 3 uarchs**; exhaustive PASS | **Accepted** | 2026-07-03 |
 | EXP-061 | `[fast_float]` exponent-digit loop do-while (ideation proposal #3) | gcc-x86 | icx2/clx1 gcc -1.5..-2.3% consistent, clang neutral; ideation's local +11.5% was scratch-harness layout luck | **Rejected** | 2026-07-03 |
-| EXP-059 | `[fast_float]` marshaling elision + **noinline cold slow-path** (Lemire #384 direction) | fast_float, ARM+Intel | **ARM gcc +75/+73/+196% (random/canada/mesh)**, clang +8/+8/+11%; Ice Lake +19/+17/+17%, Cascade Lake gcc +18/+18/+22% clang +13/+23/+17% (GNR/EMR +16-22% alignment-confounded). Full exhaustive PASS; 4-subagent adversarial review HIGH confidence, 0 must-fix; ARM instr↓ IPC↑. The breakthrough — marshaling IS portable-source-recoverable | **Accepted (parked, no PR per goal)** | 2026-06-02 |
-| EXP-058 | `[fast_float]` runtime `store_spans` marshaling elision (EXP-057 redux) | fast_float, Intel+ARM | Wins every Intel gen (+8-15%) but regresses ARM Graviton4 (gcc mesh −34%) — over-inlining 3 scanner copies (perf+4-subagent diagnosis). Superseded by EXP-059 | **Parked (arch-split)** | 2026-06-02 |
+| EXP-060 | `[ffc]` `noinline`+`cold` on `ffc_digit_comp` (the EXP-059 lever applied to ffc) | ffc, x86 | mesh −6% to −19%, canada −1% to −3% on four Intel generations (ffc-only microbench) | **Rejected** | 2026-06-03 |
+| EXP-059 | `[fast_float]` marshaling elision + **noinline cold slow-path** (Lemire #384 direction) | fast_float, ARM+Intel | **ARM gcc +75/+73/+196% (random/canada/mesh)**, clang +8/+8/+11%; Ice Lake +19/+17/+17%, Cascade Lake gcc +18/+18/+22% clang +13/+23/+17% (GNR/EMR +16-22% alignment-confounded). Full exhaustive PASS; 4-subagent adversarial review HIGH confidence, 0 must-fix; ARM instr↓ IPC↑. The breakthrough — marshaling IS portable-source-recoverable | **Accepted** (not proposed upstream at the time; later upstreamed as fast_float #386, which was closed in favour of the maintainer's #387) | 2026-06-02 |
+| EXP-058 | `[fast_float]` runtime `store_spans` marshaling elision (EXP-057 redux) | fast_float, Intel+ARM | Wins every Intel gen (+8-15%) but regresses ARM Graviton4 (gcc mesh −34%) — over-inlining 3 scanner copies (perf+4-subagent diagnosis). Superseded by EXP-059 | **Parked** (wins on Intel, regresses on ARM) | 2026-06-02 |
 | EXP-057 | `[fast_float]` fused no-span fast path (`store_spans` template elision) | fast_float, x86 | clang canada +5.9%/random +3.2% BUT mesh −8.6% clang / −6.1% gcc and gcc regresses all three (drift-controlled, ffc-control flat); two scanner instantiations + re-dispatch icache cost. Reviewer-panel Design A — all 3 designs now closed; marshaling needs PGO not source | **Rejected** | 2026-06-02 |
 | EXP-056 | `[fast_float]` combined Clinger exponent range check (port of ffc EXP-012) | fast_float, ARM | GCC canada −25.4% (948→707, codegen cliff); Clang flat | **Rejected** | 2026-06-01 |
 | EXP-055 | `[fast_float]` exponent==0 integer fast path (port of ffc EXP-033) | fast_float, ARM | Clang random −3.6% (pre-check branch on hot path; datasets are fractional so exp==0 rarely triggers); no gain | **Rejected** | 2026-06-01 |
 | EXP-054 | `[fast_float]` fraction-tail nested-if unroll (port of ffc EXP-015) | fast_float, ARM | GCC random −2.1%, canada −1.5% (residual tail too short after SWAR+4-digit; extra branches cost); Clang canada +1.6% only | **Rejected** | 2026-06-01 |
-| EXP-053 | `[fast_float]` 4-digit SWAR follow-up in loop_parse_if_eight_digits, GCC path (port of ffc EXP-001) | fast_float, ARM | GCC canada +2.6% (948.1 from 924.0, i/f 248.7→229.7), random/mesh flat; Clang excluded (all-compiler version regressed Clang random −6.2%) | **Accepted** | 2026-06-01 |
+| EXP-053 | `[fast_float]` 4-digit SWAR follow-up in loop_parse_if_eight_digits (port of ffc EXP-001). Logged as GCC-only; same-session re-validation reversed that and the upstream change (#382) is clang-only, see the correction in the entry | fast_float, ARM | GCC canada +2.6% (948.1 from 924.0, i/f 248.7→229.7), random/mesh flat; Clang excluded (all-compiler version regressed Clang random −6.2%) | **Accepted** | 2026-06-01 |
 | EXP-052 | `[fast_float]` 2x unroll of char loop_parse_if_eight_digits (port of ffc EXP-044) | fast_float, ARM | Clang random +2.8% (1365.7 from 1328.8), mesh +1.7%, canada +0.5%; GCC unchanged (#else path) | **Accepted** | 2026-06-01 |
 | EXP-051 | `[fast_float]` FASTFLOAT_ASSUME_ROUNDS_TO_NEAREST compile-time macro (port of ffc EXP-030) | fast_float, ARM | GCC canada −2.8% (volatile probe removal cut i/f 248.7→246.2 but raised c/f — GCC used the load to hide latency); Clang +0.8–3.1% marginal; net negative | **Rejected** | 2026-06-01 |
 | EXP-050 | `[fast_float]` straight-line nested-if integer-part scan (port of ffc EXP-026/028) | fast_float, ARM | **Corrected (same-session, 2 samples):** canada +3.1%/+2.8% (gcc/clang), mesh +5.4%/+5.1%, random flat. (Originally reported +34% gcc mesh — a stale-baseline artifact; see EXPERIMENTS.md correction.) | **Accepted** | 2026-06-01 |
@@ -39,7 +48,7 @@ target. The `Target` column below denotes the dataset/arch/compiler focus, not t
 | EXP-037 | Do-while loop restructuring in `ffc_loop_parse_if_eight_digits` to hoist accumulator multiply | clang-arm | ≈0% Clang; −3% GCC all datasets; extra inner branch for single-iteration common case | **Rejected** | 2026-05-27 |
 | EXP-036 | SWAR `val*10` strength reduction: add+lsl inline asm for Clang/AArch64 | clang-arm | ±0.4% all datasets (noise); 3 muls/iteration downstream absorb the 2-cycle savings; GCC fall-through loop structure is the real gap | **Rejected** | 2026-05-27 |
 | EXP-035 | `ffc_acc10` inline asm: Clang/AArch64 smaddl→add+lsl | clang-arm | +2.3% Clang canada; −5.3% GCC canada; smaddl not primary bottleneck; wrapping forces sub onto accumulator critical path for GCC | **Rejected** | 2026-05-27 |
-| EXP-034 | Compiler sweep: GCC 13 vs Clang 18 vs GCC `-mcpu=native` on ARM | all | GCC wins: Clang −28% (21% more instructions, lower IPC); `-mcpu=native` ≈ same as `-march=native`; corrected ARM baseline to 1927/1737/1727 MB/s | **Rejected** | 2026-05-27 |
+| EXP-034 | Compiler sweep: GCC 13 vs Clang 18 vs GCC `-mcpu=native` on ARM | all | GCC wins: Clang −28% (21% more instructions, lower IPC); `-mcpu=native` ≈ same as `-march=native`; corrected ARM baseline to 1927/1737/1726 MB/s. A measurement sweep, not a code change: "rejected" means no compiler switch was adopted | **Rejected** | 2026-05-27 |
 | EXP-033 | Early exit for `exponent == 0` in `ffc_from_chars_advanced` | mesh | +12.9% mesh (83.92 i/f from 93.86), +1.1% canada, +0.4% random; EXP-030 FCMP elimination made adding pre-Clinger checks safe | **Accepted** | 2026-05-27 |
 | EXP-032 | `sxtw` elimination via `__builtin_unreachable`/`ffc_digit_val` and Pattern C unsigned cast | mesh | i/f unchanged at 93.86 (sxtw persists in always_inline context; GCC RTL inserts sign-extend before VRP applies; Pattern C works in isolation but not inlined) | **Rejected** | 2026-05-27 |
 | EXP-031 | `(uint32_t)` casts in digit scan to eliminate `and`/`sxtw` extension instructions | mesh | −0.3% mesh, +0.2% canada, +0.5% random (GCC substitutes `sxtw` for `and x0,x0,#0xff`; same i/f; ARM64 VRP cannot prove non-negativity through `ffc_is_integer` check) | **Rejected** | 2026-05-27 |
@@ -72,13 +81,31 @@ target. The `Target` column below denotes the dataset/arch/compiler focus, not t
 | EXP-004 | `__builtin_expect` branch hints on 4 hot branches | all | −7.2% ARM canada (regression) | **Rejected** | 2026-05-26 |
 | EXP-003 | Constant-format specialization via `ffc_from_chars_double` restructure | all | −5.7% mesh (regression) | **Rejected** | 2026-05-26 |
 | EXP-002 | 2-digit SWAR + integer SWAR | all | −18% random (regression) | **Rejected** | 2026-05-26 |
-| EXP-001 | 4-digit SWAR follow-up | canada, mesh | +29% canada, +18% mesh | **Accepted** | 2026-05-26 |
+| EXP-001 | 4-digit SWAR follow-up | canada, mesh | Scored: x86 +8.7% canada, +2.4% mesh; ARM +9.5% canada, +6.5% mesh. (+29%/+18% were laptop discovery runs, not scored) | **Accepted** | 2026-05-26 |
 
-## Status Key
+## Evidence retained for the accepted experiments
 
-| Status | Meaning |
+"Counters" means the instruction and cycle counts the benchmark itself prints (i/f, c/f, IPC),
+quoted in the log entry. They are not a sampling profile.
+
+| Experiment | Second verification retained |
+|---|---|
+| EXP-063, EXP-062 | None. Accepted on interleaved timing; no profile step was run. Some solo rows regressed by more than 1% (EXP-062 random −1.4% and −2.4%; EXP-063 clang mesh −1.2% and −1.8%), which the present rule would not accept without a noise floor that covers them |
+| EXP-059 | Profile files and raw `perf stat` top-down output in `experiments/EXP-059/` (one Intel machine, a fast_float-only microbenchmark), plus a four-agent review result |
+| EXP-053 | Counters only; no profile retained |
+| EXP-052 | None. The entry's profile step is two sentences without data |
+| EXP-050 | Counters only. Headline corrected in the entry from +34% to +3% to +5% |
+| EXP-049 | Not applicable: infrastructure, no code path changed |
+| EXP-044, EXP-042, EXP-039, EXP-033, EXP-030, EXP-028, EXP-015, EXP-012, EXP-009, EXP-006 | Counters only; no sampling profile retained |
+| EXP-026 | `perf stat` summary and one symbol share quoted in the entry; no raw profile retained |
+| EXP-001 | None retained |
+
+## Status key
+
+| Status | Meaning at the time |
 |--------|---------|
-| **Accepted** | Benchmark + profile validated; change kept in `ffc/src/` |
-| **Rejected** | No improvement or regression; change reverted |
-| **Parked** | Real signal but blocked by prerequisite or < 2% threshold |
-| **In Progress** | Active experiment |
+| **Accepted** | Timing improved and the change was kept in the target's fork |
+| **Rejected** | No improvement, or a regression; change reverted |
+| **Parked** | A real signal that was not kept: below 2%, or good on one architecture and bad on another |
+
+New rounds use the verdicts defined in AGENTS.md.

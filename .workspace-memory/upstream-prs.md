@@ -20,8 +20,8 @@ GH_TOKEN= GITHUB_TOKEN= gh pr create -R fastfloat/fast_float \
   --base main --head redis-performance:<branch> --title "..." --body-file <file>
 ```
 (Also use `GH_TOKEN= gh pr view/comment ...` for upstream PR ops.) Each PR should be a
-single isolated commit on `upstream/main` (cherry-pick the one EXP), pre-cleared by the
-[[run-directives]] review bar (review-fastfloat skill).
+single isolated commit on `upstream/main` (cherry-pick the one EXP), checked first with the
+`review-fastfloat` skill, and opened only when a maintainer asks (AGENTS.md).
 
 - **#382** — ✅ **MERGED** (lemire, 2026-06-01; clang gate accepted as-is). "Add a 4-digit SWAR follow-up to loop_parse_if_eight_digits (clang)"
   (EXP-053, re-validated). Branch `redis-performance/fast_float:pr/four-digit-followup`
@@ -32,7 +32,7 @@ single isolated commit on `upstream/main` (cherry-pick the one EXP), pre-cleared
   PR body is upfront about the gate and invites the maintainer's preference. Clang
   default suite 14/14 passes; clang float32 exhaustive validated separately.
 
-- **#383** — APPROVED (lemire, "This looks good"); CI green except slow QEMU Alpine aarch64/riscv64/armv7 pending; will merge on green. "Parallelize the exhaustive midpoint test across hardware threads
+- **#383** — ✅ **MERGED** (2026-06-01). "Parallelize the exhaustive midpoint test across hardware threads
   (~75x faster)". Branch `redis-performance/fast_float:pr/parallel-exhaustive`
   (`b20c420`) → `main`. Opened 2026-06-01.
   https://github.com/fastfloat/fast_float/pull/383
@@ -99,15 +99,14 @@ within noise across 5 microarchs × c++17/c++20; see experiments/ff-386-vs-387/)
 Merged 3044c9b. Flagged by jwakely (libstdc++) for GCC std::from_chars adoption.
 
 ## Cross-repo merged ledger (NOT just fast_float — keep README "Upstream PRs merged" in sync)
-- fastfloat/fast_float: #381, #382, #383, + #387 (lemire's variant of our #386) = 4
+- fastfloat/fast_float: #381, #382, #383, #398, + #387 (lemire's variant of our #386) = 5
 - kolemannix/ffc.h (ffc UPSTREAM): #23 (4-digit SWAR follow-up) MERGED 2026-05-27;
-  **#25 MERGED 2026-05-27, #26 MERGED 2026-06-03**; **#24 still OPEN** (mergeable,
-  awaiting re-review). NOTE: #23 is easy to miss — it's the b1894aa "upstream advanced"
+  **#25 and #26 MERGED 2026-06-15; #24 MERGED 2026-06-30** (dates from GitHub). NOTE: #23 is easy to miss — it's the b1894aa "upstream advanced"
   commit, but it's OUR merged PR.
 - redis/hiredis: #1328 (ffc as RESP3 double parser) MERGED 2026-06-02.
 - redis-performance/ffc.h (fork): #4 CLOSED (redundant w/ kolemannix#26).
-**Total ours-merged = 8** (authored 7 + lemire's #387). README.md "Upstream PRs merged"
-table fixed 2026-06-16 (was stale at 6, ffc count 1→3); keep experiments/IMPACT.md in sync.
+**Total merged = 10** (9 written here + lemire's #387), checked against GitHub on 2026-12-03.
+kolemannix/ffc.h #31 (opt-in Clang inlining) was closed unmerged.
 
 ## #24 conflict resolution (2026-06-16)
 upstream/main advanced (squash-merges of #25 `7ddab8d` + #26 `38a6c65` + 4 new
@@ -130,5 +129,5 @@ mantissas skip the probe). Head `redis-performance:exp062-063-combo` (e0b53ea + 
 Combined on Intel fleet: gcc canada +14.4..+20.2%, gcc mesh +4.0..+21.7%, gcc
 random +0.1..+6.3%, no gcc regressions; clang canada +1.6..+5.6%, clang mesh
 <= -1.1%. Guarded alternative measured on branch exp062b-ungate-guarded (offered
-in PR text). Exhaustive PASS under gcc. STATUS: OPEN.
+in PR text). Exhaustive PASS under gcc. STATUS: MERGED 2026-07-13.
 https://github.com/fastfloat/fast_float/pull/398

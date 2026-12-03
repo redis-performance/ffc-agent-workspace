@@ -1,5 +1,8 @@
 # Impact — ffc ↔ fast_float race and its downstream reach
 
+Written in June 2026; the pull request states were corrected against GitHub on 2026-12-03.
+fast_float #398 (EXP-062 and EXP-063, merged 2026-07-13) came later and is not covered here.
+
 Before/after summary of the work, by project. Throughput from parse-only
 microbenchmarks (`from_chars`→`double`, single-core pinned, best-of-N).
 
@@ -27,10 +30,11 @@ Before (`main` `6258cbc`) → after (merged #387), MB/s, C++20:
 
 ---
 
-## 2. ffc (C99 single-header) — 1 merged upstream, 3 open
+## 2. ffc (C99 single-header) — 4 merged upstream
 
 Upstream is **kolemannix/ffc.h**. PR **#23** (4-digit SWAR follow-up in
-`ffc_loop_parse_if_eight_digits`) — ✅ **MERGED** 2026-05-27. Still open:
+`ffc_loop_parse_if_eight_digits`) — ✅ **MERGED** 2026-05-27. Merged later (dates from
+GitHub, checked 2026-12-03): #24 on 2026-06-30, #25 and #26 on 2026-06-15:
 **#24** (nine profiled micro-optimizations; benchmark-validated, both reviewer
 requests answered with data-backed pushbacks), **#25** (AArch64/Clang shift-add
 + 2× SWAR unroll), **#26** (correctness fix for the `vk` value-kind bug that
@@ -121,7 +125,7 @@ fast_float #387 (MERGED upstream) — lazy-spans opt; flagged for GCC std::from_
 | Project | Status | Perf | Correctness |
 |---------|--------|------|-------------|
 | fast_float | ✅ merged upstream (#387) | +8–18% short strings | — |
-| ffc (kolemannix/ffc.h) | #23 merged; #24/#25/#26 open, validated | +21–68% (mesh biggest) | vk 1-ULP bug fixed (#26) |
+| ffc (kolemannix/ffc.h) | #23, #24, #25, #26 merged | +21–68% (mesh biggest) | vk 1-ULP bug fixed (#26) |
 | hiredis | ✅ merged (#1328) | +250–411% RESP3 doubles | locale bug fixed |
 | hiredis-py / redis-py | ✅ inherits (measured) | ~2–2.7× double-heavy array replies (flat on single doubles) | locale fix (transitive) |
 

@@ -1,5 +1,5 @@
 === run on clx1 (Xeon Gold 6248, core 3) ===
-node=redis-clx1 arch=x86_64 pin=3
+node=redacted-x86_64-clx1 arch=x86_64 pin=3
 CC    DS      | base_ff   patch_ff  dFF%    | ffc(base/patch)
 gcc   random  | 681.01    736.23    +8.11   | 704.74/704.73
 gcc   canada  | 600.11    687.11    +14.50  | 667.53/667.32

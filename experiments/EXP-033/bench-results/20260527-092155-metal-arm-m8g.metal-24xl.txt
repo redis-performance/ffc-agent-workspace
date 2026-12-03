@@ -1,5 +1,5 @@
 # ffc-agent-workspace benchmark run — 20260527-092155
-# Host: ip-172-31-55-171  CPU: ARM Graviton4 (m8g.metal-24xl)
+# Host: redacted-arm64-neoverse-v2  CPU: ARM Graviton4 (m8g.metal-24xl)
 
 ===== random [0,1] =====
 # parsing random numbers

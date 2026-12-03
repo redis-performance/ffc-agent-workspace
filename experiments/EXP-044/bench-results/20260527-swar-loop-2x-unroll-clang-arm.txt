@@ -1,5 +1,5 @@
 # EXP-044: Manual 2x unroll of ffc_loop_parse_if_eight_digits (Clang/AArch64 only)
-# Host: ubuntu@3.92.205.222 (AWS m8g.metal-24xl, Graviton4 / Neoverse V2)
+# Host: redacted-arm64-neoverse-v2 (AWS m8g.metal-24xl, Graviton4 / Neoverse V2)
 # Compiler: clang-18 and gcc-13, -march=native -O3 -DFFC_ROUNDS_TO_NEAREST
 #
 # EXP-042 baseline (Clang): random 1524/245.02/38.50  canada 1369/207.90/35.56  mesh 1380/101.96/14.90

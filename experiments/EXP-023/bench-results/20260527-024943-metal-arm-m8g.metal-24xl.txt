@@ -1,5 +1,5 @@
 # ffc-agent-workspace benchmark run — 20260527-024943
-# Host: ip-172-31-55-171  CPU: 
+# Host: redacted-arm64-neoverse-v2  CPU: 
 
 
 ===== random [0,1] =====

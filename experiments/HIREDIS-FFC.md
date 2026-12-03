@@ -23,7 +23,7 @@ bindings). That single fact is the whole thesis:
 | | strtod (today) | fast_float | **ffc** |
 |---|---|---|---|
 | Language | C stdlib | **C++** ❌ (can't link into pure-C hiredis) | **C99 single header** ✅ |
-| Speed vs strtod | 1× (baseline) | ~2–3× | **~2–3×** |
+| Speed vs strtod (estimate made before measuring; measured: about 4×, see Status) | 1× (baseline) | ~2–3× | **~2–3×** |
 | Locale-independent | ❌ respects `LC_NUMERIC` | ✅ | ✅ |
 | Needs NUL-terminated input | ✅ (forces a copy) | ❌ (range API) | ❌ (range API) |
 
@@ -33,7 +33,7 @@ into hiredis. This is the strategic payoff of having pushed ffc forward.
 
 ### Three concrete wins over `strtod`
 
-1. **Speed.** ffc is 2–3× faster than glibc `strtod` (see benchmark `strtod` vs `ffc` rows,
+1. **Speed.** (Estimate made before measuring; the merged change measured about 4×.) ffc is 2–3× faster than glibc `strtod` (see benchmark `strtod` vs `ffc` rows,
    all datasets). RESP3 double replies are hot in real workloads: RedisTimeSeries
    (`TS.RANGE`/`TS.MRANGE`), `FT.SEARCH … WITHSCORES`, vector-search distance scores,
    `ZADD`/`ZRANGE … WITHSCORES`, `GEODIST`. A reply stream of thousands of doubles is
@@ -212,8 +212,10 @@ from the ~7–9× of the copy-free prototype — the copy was the difference).
 | canada.txt | 168.69 MB/s | 174.42 | **1712.61** | **+915%** | +882% |
 | mesh.txt | 164.49 MB/s | 180.68 | **1664.86** | **+912%** | +821% |
 
-The per-reply copy is **not** the bottleneck (~3–10%); glibc `strtod` itself is. ffc gives
-~**7–9× (x86) / ~9–10× (ARM)** faster double parsing. (Reader-level throughput including
+The per-reply copy is **not** the bottleneck (~3–10%); glibc `strtod` itself is. In this
+prototype, which skipped the copy on the ffc side, ffc gave ~**7–9× (x86) / ~9–10× (ARM)**
+faster double parsing. The merged change keeps the copy and measured about **4×** (see the
+faithful re-benchmark above). (Reader-level throughput including
 `redisReply` alloc/free is alloc-dominated and dilutes this — the parse is the part the
 PR changes.)
 

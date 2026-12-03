@@ -1,4 +1,4 @@
-node=ip-172-31-55-171 arch=aarch64 pin=3
+node=redacted-arm64-neoverse-v2 arch=aarch64 pin=3
 CC    DS      | base_ff   patch_ff  dFF%    | ffc(base/patch)
 gcc   random  | 1086.84   950.86    -12.51  | 1914.36/1914.35
 gcc   canada  | 957.98    804.12    -16.06  | 1720.00/1723.21

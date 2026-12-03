@@ -44,15 +44,21 @@ is opened upstream unless a maintainer asks for it.
 
 | Maintainer rule | For you |
 |---|---|
-| Benchmarks run on the benchmark fleet, never a workstation | Run on the machine you have. State the CPU model, the core you pinned to, and what else was running. A result from an untuned machine can support a decision only with its own measured noise floor (an A/A run of the same binary). |
-| Read the `.workspace-memory` and handoff files at session start | Skip them. They are maintainer state. Read AGENTS.md, the experiment log and the experiment template. |
-| A minimum model for every agent | Use the agent you have, and name it and its version in the report. |
-| Token ledger in each experiment record | Fill it if your agent reports usage; otherwise write "not recorded". |
+| Scored results come from the maintainers' dedicated bare-metal machines (AGENTS.md, "Machines") | Run on the machine you have. State the CPU model, the core you pinned to, and what else was running. The result is yours for that machine, judged against its own measured noise floor (an A/A run of the same binary). |
+| `.workspace-memory/` holds maintainer notes | Skip them. Read AGENTS.md, the experiment log and the experiment template. |
+| Maintainers number experiments `EXP-NNN` and update `SUMMARY.md` and the README counts | Use `EXP-<initials>-01` and leave those files alone. |
 
-Everything about method stays: a correctness gate before any measurement, the benchmark harness
-left unedited, repeated and interleaved runs, variance reported, negative results recorded.
+Name the agent you used and its version in the report.
+
+Everything about method stays, and it is defined in AGENTS.md, "The optimization loop": the
+population and its vote, a correctness gate before any measurement, the benchmark harness left
+unedited, interleaved runs against a measured noise floor, the accept rule, the second
+verification, negative results recorded. This page gives the commands for the measuring steps.
 
 ## The loop, start to finish
+
+The steps and the verdicts are those of AGENTS.md; the `optimize` skill is the coordinator's
+procedure for the population and the vote. The commands below are steps 6 to 8 on one machine.
 
 Times are processor time measured on a laptop; the first build is a minute or two on an idle
 machine and much longer on a busy one. Take `EXP-<your initials>-01` as the experiment name
@@ -102,9 +108,9 @@ scripts/bench-compare.py --baseline experiments/$EXP/bench-results/*-baseline?.t
 ```
 
 The `ffc` row is the result when you changed ffc; the first `fastfloat` row is the control and
-should not move. A change inside the noise floor is "not distinguishable": record it as rejected
-(or parked, with what would settle it) and revert with `git -C ffc checkout -- .`. That is a
-complete result. Then profile, classify, and write the record; the sections below say how, and
+should not move. Apply step 7 of the loop in AGENTS.md. A change inside the noise floor is "not
+distinguishable" and so not an improvement: log REJECT and revert with
+`git -C ffc checkout -- .`. That is a complete result. Then profile, classify, and write the record; the sections below say how, and
 what to write when the machine does not allow it.
 
 What to measure: the `ffc` row of each dataset (or the first `fastfloat` row, for a fast_float
@@ -174,8 +180,8 @@ root, do not work around it. In the experiment record:
   changed function). Static evidence is not a profile and is never reported as hot-symbol shares;
 - carry the TMA tree with every category `unavailable`, as in the next section.
 
-A verdict without a profile is allowed only as "rejected" or "parked". An acceptance needs the
-profile.
+Without the second verification the verdict is REJECT or PARK (AGENTS.md, step 9). ACCEPT needs
+it.
 
 The shared Pyroscope server ([PYROSCOPE.md](PYROSCOPE.md)) is optional. Without access, skip the
 push and write "not pushed: no server access" in the report. Ask whoever gave you the task if you
@@ -270,17 +276,17 @@ scripts/topdown_shared.py call list_profiling_runs '{"last_hours":168}'
 
 ## What to hand in
 
-Two things, in your fork or private copy:
+Three things, in your fork or private copy:
 
 - **An entry in `experiments/EXPERIMENTS.md`**, added at the top of the list (newest first) and
   written from [`experiments/TEMPLATE.md`](../experiments/TEMPLATE.md), as the maintainers'
   entries are. It carries the hypothesis, the exact commands, the machine, the baseline, the run
   count, the A/A noise floor, the result table, the profile and TMA (or `unavailable` with the
   reason), the cpu-perf consultation ([PERFORMANCE-MCP.md](PERFORMANCE-MCP.md)), the decision and
-  the paths you rejected. The template's selection and implementation tables describe the
-  maintainers' multi-agent pipeline; with one agent, write "single agent" there and name it.
-  This entry is the verdict in the experiment log.
-- **The folder `experiments/EXP-<your initials>-01/`** with the evidence the entry links to:
+  the paths you rejected. This entry is the verdict in the experiment log.
+- **The population records** in `experiments/EXP-<your initials>-01/population/`: `brief.md`,
+  one `proposal-<n>.md` per member and `votes.md` (AGENTS.md, step 10).
+- **The rest of the folder `experiments/EXP-<your initials>-01/`** with the evidence the entry links to:
   `bench-results/` as written by `scripts/run-bench.sh`, the `scripts/bench-compare.py` output,
   and any raw or refused profile output.
 

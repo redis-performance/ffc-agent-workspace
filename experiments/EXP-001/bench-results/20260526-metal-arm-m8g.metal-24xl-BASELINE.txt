@@ -1,4 +1,4 @@
-# ===== HOST: ip-172-31-55-171  ARCH: aarch64 =====
+# ===== HOST: redacted-arm64-neoverse-v2  ARCH: aarch64 =====
 # CPU:
 # Date: 20260526T154529Z
 # State: pre-EXP-001 (commit 531a6f2)

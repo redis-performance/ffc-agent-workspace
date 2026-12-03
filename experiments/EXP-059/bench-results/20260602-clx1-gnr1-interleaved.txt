@@ -1,9 +1,9 @@
 ######## gnr1 Granite Rapids (EXP-059) ########
-node=redis-gnr1 arch=x86_64 pin=3
+node=redacted-x86_64-gnr1 arch=x86_64 pin=3
 CC    DS      | base_ff   patch_ff  dFF%    | ffc(base/patch)
 ######## clx1 Cascade Lake (EXP-059) ########
 gcc   random  | 1993.58   2367.81   +18.77  | 1770.46/2126.67
-node=redis-clx1 arch=x86_64 pin=3
+node=redacted-x86_64-clx1 arch=x86_64 pin=3
 CC    DS      | base_ff   patch_ff  dFF%    | ffc(base/patch)
 gcc   canada  | 1590.55   1949.53   +22.57  | 1772.31/1865.95
 gcc   mesh    | 1241.54   1454.54   +17.16  | 1503.45/1413.25

@@ -12,7 +12,7 @@ tar: ff/include/fast_float/bigint.h: time stamp 2026-06-08 07:18:32 is 393.66722
 tar: ff/include/fast_float/decimal_to_binary.h: time stamp 2026-06-08 07:18:32 is 393.667152096 s in the future
 tar: ff/include/fast_float/float_common.h: time stamp 2026-06-08 07:18:32 is 393.666509184 s in the future
 tar: ff/include/fast_float/constexpr_feature_detect.h: time stamp 2026-06-08 07:18:32 is 393.66645431 s in the future
-NODE=sas-spr-comp CXX=c++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
+NODE=redacted-x86_64-spr CXX=c++ (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0
 tar: ff/include/fast_float: time stamp 2026-06-08 07:18:32 is 393.665707232 s in the future
 tar: ff/include: time stamp 2026-06-08 07:18:32 is 393.665621321 s in the future
 tar: ff: time stamp 2026-06-08 07:18:32 is 393.665587112 s in the future
@@ -28,5 +28,5 @@ RESULT std=20 ds=mesh v=off sec=0.81234
 RESULT std=20 ds=mesh v=on sec=0.79631
 RESULT std=20 ds=canada v=off sec=0.49671
 RESULT std=20 ds=canada v=on sec=0.49030
-BENCH_DONE sas-spr-comp
+BENCH_DONE redacted-x86_64-spr
 rc=0 spr

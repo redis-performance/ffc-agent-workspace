@@ -1,4 +1,4 @@
-==== node=ip-172-31-55-171 arch=aarch64 dataset=mesh pin=3 ====
+==== node=redacted-arm64-neoverse-v2 arch=aarch64 dataset=mesh pin=3 ====
 ---- base: perf stat ----
     18076222393      instructions                     #    5.66  insn per cycle              (79.96%)
     3192673315      cycles                                                                  (80.13%)

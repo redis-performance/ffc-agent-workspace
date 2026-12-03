@@ -3,8 +3,16 @@
 Agent-readable catalogue of optimization techniques for CPU float/integer parsing,
 organized by tier and expected throughput gain. Inspired by AutoKernel's program.md.
 
-Read this before each experiment to choose the next technique to try.
-After profiling, use the **Bottleneck Classification** section to pick the right tier.
+A catalogue, not a rule file: the loop, the gates and the accept rule are in
+[AGENTS.md](../AGENTS.md). Proposers may use it for ideas, and the brief of a round must list
+what "Known Non-Starters" below already rules out. The expected gains in the tier headings
+are guesses made before any experiment here; the experiment log is the evidence.
+
+Symbol names: with the release build the ffc hot path is inlined into the benchmark's
+`findmax_ffc`, so a profile shows that symbol and few `ffc_*` ones. Names in this file that
+do exist in `ffc/ffc.h`: `ffc_from_chars_double`, `ffc_parse_number_string`,
+`ffc_loop_parse_if_eight_digits`, `ffc_compute_float`, `ffc_digit_comp`,
+`ffc_rounds_to_nearest`.
 
 Use the mandatory [per-session performance MCP workflow](../docs/PERFORMANCE-MCP.md)
 before choosing a technique or interpreting a profile.
@@ -147,7 +155,7 @@ val = even * 100 + odd;  // merge every 4 digits
 ```
 
 ### 4b. Precompute powers-of-10 table access pattern
-Ensure the `powers_of_ten_float` / `powers_of_ten_double` table is accessed
+Ensure the power-of-ten tables (find their current names in `ffc/src/`) are accessed
 sequentially or predictably to allow prefetcher to warm it.
 
 ### 4c. Avoid redundant type conversions
@@ -159,12 +167,11 @@ microarchitectures. Accumulate in integer until the final conversion.
 ## Tier 5 — Memory / Cache Layout (expected: 3–8%)
 
 ### 5a. Align power-of-10 lookup tables to cache line
-If `ffc_powers_of_ten_float` or `ffc_mantissa_64` straddles a cache line,
-tag them `__attribute__((aligned(64)))`.
+If a hot lookup table (find its current name in `ffc/src/`) straddles a cache line,
+tag it `__attribute__((aligned(64)))`.
 
 ### 5b. Group hot read-only tables in one translation unit
-Co-locating `mantissa_64`, `powers_of_five_128`, and `power_of_ten_components`
-in the same .o section increases the chance they share L1/L2 cache lines
+Co-locating the mantissa and power-of-five tables in the same section increases the chance they share L1/L2 cache lines
 during steady-state parsing.
 
 ### 5c. Mark cold functions `__attribute__((cold))`
@@ -190,7 +197,7 @@ Inputs like "0", "1", ..., "9" can return immediately without entering the
 full mantissa loop. Profiles with mesh.txt often show this matters.
 
 ### 6c. Reduce stack frame in the hot path
-If `ffc_compute_float64` spills to the stack, check for unnecessary local
+If `ffc_compute_float` spills to the stack, check for unnecessary local
 variables or arrays. Reducing spills = fewer load/store instructions.
 
 ---

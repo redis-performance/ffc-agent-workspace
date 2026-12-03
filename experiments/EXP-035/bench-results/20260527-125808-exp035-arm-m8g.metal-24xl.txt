@@ -1,5 +1,5 @@
 # ffc-agent-workspace benchmark run — 20260527-125808
-# Host: ip-172-31-55-171  CPU: ARM Graviton4 (m8g.metal-24xl)
+# Host: redacted-arm64-neoverse-v2  CPU: ARM Graviton4 (m8g.metal-24xl)
 # EXP-035: ffc_acc10 inline asm (Clang+ARM64 smaddl→add+lsl fix)
 
 === Clang 18.1.3 -march=native -DFFC_ROUNDS_TO_NEAREST ===

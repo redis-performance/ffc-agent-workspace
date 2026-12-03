@@ -1,5 +1,5 @@
 # ffc-agent-workspace RACE benchmark — 20260630-152248
-# host: redis-clx1  arch: x86_64  cpu: Intel(R) Xeon(R) Gold 6248 CPU @ 2.50GHz
+# host: redacted-x86_64-clx1  arch: x86_64  cpu: Intel(R) Xeon(R) Gold 6248 CPU @ 2.50GHz
 # compiler: clang (Ubuntu clang version 14.0.0-1ubuntu1.1)
 # ffc-commit: ff899f5
 # fast_float-commit: e00a790 (parked macro default-off == upstream)   fast_float-base(upstream/main): e0b53ea v8.2.7
