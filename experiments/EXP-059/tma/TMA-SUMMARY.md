@@ -1,7 +1,7 @@
 # Intel TMA (top-down) proof — EXP-058+059 marshaling elision
 
 fast_float-ONLY microbench (ff_tma.cpp: from_chars<double> in a tight loop over the
-dataset, no other parsers), icx2 = Intel Xeon Platinum 8360Y (Ice Lake), pinned core 3,
+dataset, no other parsers), ice-lake = Intel Xeon Platinum 8360Y (Ice Lake), pinned core 3,
 `perf stat -M TopdownL1/L2`. base = redis-perf/optim, patch = EXP-059.
 
 ## mesh (short floats — the biggest win)
@@ -30,4 +30,4 @@ canada is less backend-bound at baseline (longer parse amortizes the struct cost
 win there is a ~16% reduction in total slots/work (the removed span stores) rather than a
 backend-stall collapse. Both datasets confirm: EXP-059 removes real pipeline work.
 
-Files: icx2-BASE-tma.txt, icx2-PATCH-tma.txt (full L1+L2 perf output).
+Files: ice-lake-BASE-tma.txt, ice-lake-PATCH-tma.txt (full L1+L2 perf output).

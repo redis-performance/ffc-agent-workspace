@@ -12,14 +12,7 @@ Upstream PRs to `fastfloat/fast_float` from the race ([[race-setup]]):
   one file. Opened 2026-06-01. https://github.com/fastfloat/fast_float/pull/381
   Verified numbers: canada ~+3%, mesh ~+5% (gcc & clang), exhaustive-clean.
 
-**How to open one (token gotcha):** the `GH_TOKEN` fine-grained PAT CANNOT create
-PRs on upstream (`Resource not accessible by personal access token`). Fall back to the
-stored OAuth login by clearing the env tokens for that one command:
-```
-GH_TOKEN= GITHUB_TOKEN= gh pr create -R fastfloat/fast_float \
-  --base main --head redis-performance:<branch> --title "..." --body-file <file>
-```
-(Also use `GH_TOKEN= gh pr view/comment ...` for upstream PR ops.) Each PR should be a
+**How one is opened:** each PR should be a
 single isolated commit on `upstream/main` (cherry-pick the one EXP), checked first with the
 `review-fastfloat` skill, and opened only when a maintainer asks (AGENTS.md).
 
@@ -69,7 +62,7 @@ EXP-058+059 marshaling elision. Skips parsed_number_string_t span materializatio
 the hot path; rare slow path re-parses out-of-line (noinline cold). Branch
 redis-performance/fast_float:pr/lazy-spans-coldpath off upstream/main (cherry-picked
 clean). Evidence: +17-196% per-parser microbench, Intel TMA backend 26%->2.2%, full
-float exhaustive + 2^32 byte-identical. Opened via GH_TOKEN= GITHUB_TOKEN= gh (OAuth).
+float exhaustive + 2^32 byte-identical.
 Addresses Lemire #384. https://github.com/fastfloat/fast_float/pull/386
 
 ## redis-performance/ffc.h#4 (2026-06-03) — vk bugfix in ffc_negative_digit_comp
@@ -79,7 +72,7 @@ Float slow-path correctness fix (hardcoded FFC_VALUE_KIND_DOUBLE -> caller's vk;
 to float_cases.csv (fail-before/pass-after, teeth-checked); full float exhaustive
 all-ok. Branch fix/negative-digit-comp-vk-clean off origin/main (clean, +6/-2, 3
 files). PR #3 was closed (accidentally based on local main 1 commit ahead w/ unrelated
-EXP-006 DSE commit). Opened via GH_TOKEN= GITHUB_TOKEN= gh (PAT can't open PRs).
+EXP-006 DSE commit).
 https://github.com/redis-performance/ffc.h/pull/4
 
 ## kolemannix/ffc.h#26 (2026-06-03) — SAME vk bugfix, upstreamed to the ORIGINAL repo

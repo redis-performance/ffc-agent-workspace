@@ -13,7 +13,7 @@ exhaustive all-ok** (73.9s). Overflow during the fast scan is handled by the
 existing too_many_digits re-scan.
 
 **Benchmark (gcc, best-of-21 denoised), Δ new vs base:**
-| dataset | clx1 | icx2 | gnr1 |
+| dataset | cascade-lake-a | ice-lake | granite-rapids |
 |---------|-----:|-----:|-----:|
 | ints (12–18 digit) | +15.3% | +16.1% | +24.7% |
 | random | -2.6% | +0.7% | +0.4% |
@@ -36,8 +36,8 @@ datasets are fraction-heavy and don't reward it as-is.
 
 Tried moving the integer tail to a `noinline` helper (`ffc_scan_integer_tail`) so
 the hot peel's codegen stays lean. Result: WORSE on all fronts — the call overhead
-collapsed the ints win (clx1 −6.3%, gnr1 +10.3% vs inline's +15–25%) AND the
-standard regressions deepened (clx1 random −5.7%, gnr1 mesh −7.0%). Having the
+collapsed the ints win (cascade-lake-a −6.3%, granite-rapids +10.3% vs inline's +15–25%) AND the
+standard regressions deepened (cascade-lake-a random −5.7%, granite-rapids mesh −7.0%). Having the
 out-of-line call present perturbs parse_number_string's register allocation
 regardless of whether it's taken. The inline form (+18% ints / −2.6% random) is
 the better of the two; neither passes the race's no-regression bar. STAYS PARKED

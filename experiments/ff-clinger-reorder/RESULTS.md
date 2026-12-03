@@ -2,7 +2,7 @@
 
 **Target:** ffc. Reverted; submodule stays at PR#24 tip `3314128`.
 
-**Profile lead:** DWARF inlined-frame profile of ffc on `random` (icx2):
+**Profile lead:** DWARF inlined-frame profile of ffc on `random` (ice-lake):
 parse_number_string 60%, ffc_clinger_fast_path_impl **14.07%**, ffc_compute_float
 8.45%. random's 17-digit mantissa always fails the fast-path mantissa check, so it
 appeared to pay the volatile `ffc_rounds_to_nearest()` probe on a doomed attempt.
@@ -28,5 +28,5 @@ boundary edges (2^53, 2^53+1, 1e22/1e23, subnormals); unit + supplemental pass.
 **regressed −2.8%** (consistent). The probe is far cheaper than its 14% profile
 attribution suggested — most of that 14% is the fast-path arithmetic + frame, not
 the elidable volatile load. The restructured nesting also perturbed codegen on the
-fast-path-taken case (mesh), causing the regression. (*gnr1 ran concurrently with
+fast-path-taken case (mesh), causing the regression. (*granite-rapids ran concurrently with
 exhaustive — slightly noisy.)

@@ -18,7 +18,7 @@ Neither approach consistently wins; differences are within run-to-run noise acro
 5 microarchitectures (Cascade Lake, Ice Lake, Emerald Rapids, Granite Rapids,
 Graviton4), both compilers, both language standards. (One Emerald Rapids c++17
 cell showed an impossible +106% spike — shared-box contention — excluded; that
-box was re-run on an idle core, `logs/spr2.log`.)
+box was re-run on an idle core, `logs/emerald-rapids-2.log`.)
 
 Conclusion: #387's branch-hint mechanism matches #386's function-attribute
 mechanism on speed, and is cleaner (no function-level noinline). Endorse #387;

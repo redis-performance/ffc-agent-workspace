@@ -20,7 +20,7 @@
 |---|---|
 | Members | N = 3, how they were started |
 | Records | `experiments/EXP-NNN/population/` (`brief.md`, `proposal-<n>.md`, `votes.md`) |
-| Vote | median rank and rank sum per proposal; blocking objections |
+| Vote | rank sum per proposal (lowest wins); blocking objections |
 | Agreed | yes, proposal n / no, after k revision rounds |
 
 ### Correctness gate
@@ -34,17 +34,24 @@ A/A noise floor (same binary, k runs, `scripts/bench-compare.py --aa`):
 | Dataset | Row | Median MB/s | Noise floor % |
 |---------|-----|------------:|--------------:|
 | random | ffc | | |
+| random | fastfloat | | |
 | canada | ffc | | |
+| canada | fastfloat | | |
 | mesh | ffc | | |
+| mesh | fastfloat | | |
 
 Baseline against candidate, interleaved, k runs each (`scripts/bench-compare.py --baseline … --candidate …`):
 
 | Dataset | Row | Baseline MB/s | Candidate MB/s | Change % | Noise floor % | Outside the floor |
 |---------|-----|--------------:|---------------:|---------:|--------------:|-------------------|
-| random | target | | | | | |
-| canada | target | | | | | |
-| mesh | target | | | | | |
-| each | control | | | | | |
+| random | ffc | | | | | |
+| random | fastfloat | | | | | |
+| canada | ffc | | | | | |
+| canada | fastfloat | | | | | |
+| mesh | ffc | | | | | |
+| mesh | fastfloat | | | | | |
+
+Say which parser is the target and which the control.
 
 Result files: `experiments/EXP-NNN/bench-results/`
 

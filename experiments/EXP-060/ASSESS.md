@@ -3,7 +3,7 @@
 ffc-only microbench (ffc_tma.cpp: ffc_from_chars_double in a loop), race-tip ffc.h
 (perf/force-inline-ffc-impl @ 88eeecd, incl vk fix), perf -M TopdownL1 + annotate.
 
-TMA (representative, icx2/gnr Ice Lake/Granite):
+TMA (representative, ice-lake/granite-rapids Ice Lake/Granite):
 - mesh:   backend 2.2%, FRONTEND 19.2%, badspec 5.3%, retiring 73.3%
 - canada: backend 5.7%, frontend 11.3%, badspec 5.7%, retiring 77.3%
 

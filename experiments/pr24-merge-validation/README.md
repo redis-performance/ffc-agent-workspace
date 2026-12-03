@@ -14,10 +14,10 @@ Two distinct code paths therefore needed exhaustive coverage:
 
 | Node | Gen | Cores | Compiler | Path | Result |
 |------|-----|-------|----------|------|--------|
-| clx1 | Cascade Lake | 80 | gcc 11 | x86 `#else` + 4-digit | all ok |
-| icx2 | Ice Lake | 144 | gcc 11 | x86 `#else` + 4-digit | all ok |
-| spr | Emerald Rapids | 256 | gcc 11 | x86 `#else` + 4-digit | all ok |
-| gnr1 | Granite Rapids | 384 | gcc 11 | x86 `#else` + 4-digit | all ok |
+| cascade-lake-a | Cascade Lake | 80 | gcc 11 | x86 `#else` + 4-digit | all ok |
+| ice-lake | Ice Lake | 144 | gcc 11 | x86 `#else` + 4-digit | all ok |
+| emerald-rapids | Emerald Rapids | 256 | gcc 11 | x86 `#else` + 4-digit | all ok |
+| granite-rapids | Granite Rapids | 384 | gcc 11 | x86 `#else` + 4-digit | all ok |
 | Graviton4 | ARM | 96 | clang 18.1.3 | **AArch64 2× unroll** + 4-digit | all ok (135.95s) |
 
 Logs in `exhaustive-logs/`. Intel fleet reached non-interactively via
