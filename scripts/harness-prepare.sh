@@ -45,6 +45,8 @@ esac
 tree_of_worktree() {
   local tmp rc=0
   tmp="$(mktemp -d "${TMPDIR:-/tmp}/harness-verify.XXXXXX")"
+  # git writes its loose objects read-only: remove with -f, or a terminal is asked about each one.
+  trap 'rm -rf -- "$tmp"' INT TERM
   mkdir -p "$tmp/objects"
   (
     export GIT_INDEX_FILE="$tmp/index"
@@ -54,7 +56,8 @@ tree_of_worktree() {
     git -C "$BENCH_DIR" add -A . &&
     git -C "$BENCH_DIR" write-tree
   ) || rc=$?
-  rm -r "$tmp"
+  rm -rf -- "$tmp"
+  trap - INT TERM
   return $rc
 }
 
