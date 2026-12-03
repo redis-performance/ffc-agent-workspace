@@ -42,7 +42,10 @@ Experiments EXP-001 to EXP-064 predate it: each was run by one agent session, wi
 and, for some, a profile note. An earlier design in this repository (three proposers, a single
 "chair" agent, three implementers, driven by scripts that called a model API) was never
 executed and has been removed. Population rounds that have actually been run are the ones with
-an `experiments/<EXP>/population/` folder; at the time of writing there is none.
+an `experiments/<EXP>/population/` folder. There is one: `EXP-CX-01` (2026-12-03), coordinated by
+Codex with three sub-agent proposers on a laptop without hardware counters. Its verdict was
+REJECT, and it never reached the second verification, so steps 8 and 9 of the loop have not
+yet been exercised by any round.
 
 ---
 
