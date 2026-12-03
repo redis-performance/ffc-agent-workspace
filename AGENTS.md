@@ -121,7 +121,8 @@ run before it, by one agent session at a time, under an earlier and looser rule 
 a profile note). None of them has population records, most accepted ones have no retained
 profile, and none has a TMA classification from topdown-profiler. `experiments/SUMMARY.md`
 labels each accepted experiment with the evidence that was retained. They are history, not
-examples of the loop.
+examples of the loop. The first round run under this loop is `EXP-CX-01` (REJECT at step 7, on a
+laptop without hardware counters); no round has yet reached steps 8 and 9.
 
 ## Before going upstream
 

@@ -25,3 +25,45 @@ command = "bash"
 args = ["scripts/mcp-serve.sh", "topdown-shared"]
 startup_timeout_sec = 120
 env_vars = ["TOPDOWN_SHARED_URL", "TOPDOWN_SHARED_USER", "TOPDOWN_SHARED_PASSWORD", "TOPDOWN_SHARED_FFC_USER", "TOPDOWN_SHARED_FFC_PASSWORD", "TOPDOWN_VERSION", "PERF_WORKSPACE_ENV", "XDG_CONFIG_HOME"]
+
+# Tool approval for unattended runs.
+#
+# `codex exec` cannot ask for approval, so it refuses a tool that needs one ("MCP tool call
+# requires approval, but approval policy is never"). The tools below only read stored data, and
+# are approved one by one so that an unattended run can list, query and compare.
+#
+# Everything else stays behind approval, on purpose:
+#   topdown         collect_topdown (profiles a process on this machine), import_topdown_run
+#                   (writes to the store), and every other tool not named below
+#   topdown-shared  import_topdown_run (writes to the shared server)
+# In an unattended run those go through the command line instead: `topdown collect` and
+# `scripts/topdown_shared.py push` (docs/MCP-SETUP.md). The pyroscope server has no tool that
+# writes; pushing a profile is `scripts/pyroscope.py push`, never an MCP tool.
+
+[mcp_servers.pyroscope.tools]
+pyroscope_status = { approval_mode = "approve" }
+pyroscope_labels = { approval_mode = "approve" }
+pyroscope_top = { approval_mode = "approve" }
+pyroscope_diff = { approval_mode = "approve" }
+
+[mcp_servers.topdown.tools]
+list_profiling_runs = { approval_mode = "approve" }
+query_bottlenecks = { approval_mode = "approve" }
+query_by_bottleneck = { approval_mode = "approve" }
+get_funnel = { approval_mode = "approve" }
+compare_funnel = { approval_mode = "approve" }
+compare_runs = { approval_mode = "approve" }
+compare_by_labels = { approval_mode = "approve" }
+explain_metric = { approval_mode = "approve" }
+export_topdown_run = { approval_mode = "approve" }
+
+[mcp_servers.topdown-shared.tools]
+topdown_shared_status = { approval_mode = "approve" }
+list_profiling_runs = { approval_mode = "approve" }
+query_bottlenecks = { approval_mode = "approve" }
+query_by_bottleneck = { approval_mode = "approve" }
+get_funnel = { approval_mode = "approve" }
+compare_funnel = { approval_mode = "approve" }
+compare_runs = { approval_mode = "approve" }
+compare_by_labels = { approval_mode = "approve" }
+explain_metric = { approval_mode = "approve" }

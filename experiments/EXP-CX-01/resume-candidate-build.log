@@ -1,0 +1,51 @@
+==> harness: verified (tree 964f59e147c203c89d79a1a0d576c265bdf30d8a)
+==> Regenerating ffc.h amalgam...
+make: Entering directory './ffc'
+make: 'ffc.h' is up to date.
+make: Leaving directory './ffc'
+==> Configuring benchmark (COMPILER=default)
+    FFC_DIR=./ffc
+    fast_float (mutable) <- ./fast_float
+-- ffc: enabled (FFC_DIR=./ffc)
+-- Build files have been written to: ./simple_fastfloat_benchmark/build
+==> Building...
+[  5%] Built target spinlock_wait
+[ 15%] Built target int128
+[ 15%] Built target log_severity
+[ 31%] Built target double-conversion
+[ 36%] Built target raw_logging_internal
+[ 36%] Built target throw_delegate
+[ 47%] Built target base
+[ 52%] Built target string_view
+[ 63%] Built target strings_internal
+[ 94%] Built target strings
+[100%] Building CXX object benchmarks/CMakeFiles/benchmark.dir/benchmark.cpp.o
+In file included from ./simple_fastfloat_benchmark/benchmarks/benchmark.cpp:32:
+./simple_fastfloat_benchmark/benchmarks/dtoa.c:226:9: warning: ‘assert’ redefined
+  226 | #define assert(x) /*nothing*/
+      |         ^~~~~~
+In file included from /usr/include/c++/15/cassert:46,
+                 from ./simple_fastfloat_benchmark/build/_deps/doubleconversion-src/double-conversion/utils.h:34,
+                 from ./simple_fastfloat_benchmark/build/_deps/doubleconversion-src/double-conversion/diy-fp.h:31,
+                 from ./simple_fastfloat_benchmark/build/_deps/doubleconversion-src/double-conversion/ieee.h:31,
+                 from ./simple_fastfloat_benchmark/benchmarks/benchmark.cpp:23:
+/usr/include/assert.h:77:11: note: this is the location of the previous definition
+   77 | #  define assert(expr)          (__ASSERT_VOID_CAST (0))
+      |           ^~~~~~
+[100%] Linking CXX executable benchmark
+[100%] Built target benchmark
+[ 11%] Built target log_severity
+[ 11%] Built target spinlock_wait
+[ 17%] Built target int128
+[ 23%] Built target raw_logging_internal
+[ 23%] Built target throw_delegate
+[ 35%] Built target base
+[ 52%] Built target strings_internal
+[ 52%] Built target string_view
+[ 88%] Built target strings
+[ 94%] Building CXX object benchmarks/CMakeFiles/benchmark32.dir/benchmark32.cpp.o
+[100%] Linking CXX executable benchmark32
+[100%] Built target benchmark32
+==> Done. Binaries:
+    ./simple_fastfloat_benchmark/build/benchmarks/benchmark
+    ./simple_fastfloat_benchmark/build/benchmarks/benchmark32

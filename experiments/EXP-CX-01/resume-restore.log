@@ -1,0 +1,6 @@
+$ git -C ffc apply -R ../experiments/EXP-CX-01/change.diff
+$ make -C ffc ffc.h
+make: Entering directory './ffc'
+python3 amalgamate.py > ffc.h
+make: Leaving directory './ffc'
+$ git -C ffc diff

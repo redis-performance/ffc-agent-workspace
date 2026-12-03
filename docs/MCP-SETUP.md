@@ -23,6 +23,24 @@ Neither agent loads the project servers before you say yes, and neither says so 
 - Codex: start `codex` once in the repository and trust the project. Until then `codex mcp list`
   shows none of them, without an error.
 
+**Unattended runs (`codex exec`).** A non-interactive run cannot ask for approval, so Codex
+refuses any MCP tool that needs one: "MCP tool call requires approval, but approval policy is
+never". `.codex/config.toml` therefore approves, tool by tool, the tools that only read:
+
+| Server | Approved for unattended runs | Still behind approval |
+|---|---|---|
+| `cpu-perf` | all (Codex does not ask for them) | none |
+| `topdown` | `list_profiling_runs`, `query_bottlenecks`, `query_by_bottleneck`, `get_funnel`, `compare_funnel`, `compare_runs`, `compare_by_labels`, `explain_metric`, `export_topdown_run` | `collect_topdown` (profiles a process on this machine), `import_topdown_run` (writes to the store), and every other tool |
+| `topdown-shared` | `topdown_shared_status` and the same list, query, compare and explain tools | `import_topdown_run` (writes to the shared server) |
+| `pyroscope` | `pyroscope_status`, `pyroscope_labels`, `pyroscope_top`, `pyroscope_diff` | none: the server has no tool that writes |
+
+A tool that stays behind approval fails in an unattended run. Use its command-line client
+there instead, which needs no MCP approval: `uvx --from topdown-profiler==0.3.3 topdown collect …`
+to collect, `scripts/topdown_shared.py push …` to push a run, `scripts/pyroscope.py push …` to
+push a profile. In an interactive session Codex asks, and you answer. Checked with Codex
+0.172.0 on 2026-12-03: one read-only call per server succeeded in `codex exec`, and
+`collect_topdown` was refused.
+
 Check before a session, from the repository root: `claude mcp list` or `codex mcp list` should
 name `cpu-perf`, `topdown`, `pyroscope` and `topdown-shared`. A server of the same name in your
 own user configuration takes its place or is reported as a conflict; both commands show which

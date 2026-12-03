@@ -15,6 +15,103 @@ experiment can still show. The entries from 2026-07-03 are in the order they wer
 
 <!-- New entries go directly below this line (newest first) -->
 
+## EXP-CX-01 — 2026-12-03 — [ffc] Scalar arguments at the digit-comparison boundary — REJECT
+
+**Verdict**: REJECT. The random ffc row changed by -0.63% against a 2.20% A/A floor. Step 7 failed: the target missed the 2% minimum gain and did not improve by more than the same-session A/A floor. No other row exceeded its A/A floor by more than 1 percentage point in the regression direction.
+
+**Target**: ffc, random dataset, ffc row. The control is the first fastfloat row.
+
+**Hypothesis**: Passing only the digit-comparison inputs across the fallback call will eliminate GCC stores on the successful common path that exist to materialize `ffc_parsed`, improving the random ffc row by at least 2% and more than its same-session A/A noise floor.
+
+**Files changed**: `ffc/src/ffc.h` (`ffc_from_chars_advanced`) and `ffc/src/digit_comparison.h` (`ffc_digit_comp`, `ffc_parse_mantissa`). The generated amalgam was rebuilt with make.
+
+**Machine**: laptop-x86_64, Intel Core Ultra 7 155U, x86_64, GCC 15.2.0, CPU 3, powersave governor, `perf_event_paranoid=4`. The laptop was in use and other cores may have been running benchmark jobs. [Uptime before and after, including load averages](EXP-CX-01/resume-machine.txt)
+
+**Commits**: Workspace c6ac19c, ffc ff899f5, fast_float 46b2fba, harness a28e2c4.
+
+**Agent**: Codex coordinator and three independent Codex subagents with no inherited conversation. Exact model and version identifiers were unavailable.
+
+### Population round
+
+This is the first recorded population round. The three proposals and first-ballot agreement carried forward unchanged.
+
+| | |
+|---|---|
+| Members | Three independent subagents |
+| Records | [Brief](EXP-CX-01/population/brief.md), [proposal 1](EXP-CX-01/population/proposal-1.md), [proposal 2](EXP-CX-01/population/proposal-2.md), [proposal 3](EXP-CX-01/population/proposal-3.md), [verbatim ballots and aggregate](EXP-CX-01/population/votes.md) |
+| Vote | Proposal 1: median 1, sum 2. Proposal 2: median 1.5, sum 3. Proposal 3: median 2, sum 4. No blocking objections. |
+| Agreed | Yes, proposal 1 on the initial ballot. All three independently proposed the same scalar argument boundary. |
+
+### Correctness gate
+
+Baseline `make -C ffc test` passed. Candidate `make -C ffc ffc.h`, `make -C ffc test`, and `make -C ffc supplemental_tests` passed. The exhaustive tier was omitted at the operator’s direction. [Baseline tests](EXP-CX-01/resume-baseline-test.log) · [Amalgamation](EXP-CX-01/resume-candidate-amalgam.log) · [Candidate tests](EXP-CX-01/resume-candidate-test.log) · [Supplemental tests](EXP-CX-01/resume-candidate-supplemental.log)
+
+### Benchmark
+
+The first attempt stopped before compilation when the harness verifier tried to create `harness-verify.index.lock` under read-only Git metadata. The operator moved the scratch index outside the repository. On resumption the clean baseline built, and the agreed candidate built after its requested correctness checks passed. The saved binaries differed in their `.text` sections. [Initial build failure](EXP-CX-01/build.log) · [Baseline build](EXP-CX-01/resume-baseline-build.log) · [Candidate build](EXP-CX-01/resume-candidate-build.log) · [Code comparison](EXP-CX-01/code-comparison.txt)
+
+Three A/A runs on the saved baseline. The floor is (max − min) / median.
+
+| Dataset | Row | Median MB/s | A/A floor % |
+|---|---|---:|---:|
+| random | fastfloat | 1754.9 | 19.36 |
+| random | ffc | 1425.1 | 2.20 |
+| canada | fastfloat | 1400.5 | 9.18 |
+| canada | ffc | 1285.5 | 7.13 |
+| mesh | fastfloat | 1006.3 | 39.96 |
+| mesh | ffc | 1166.5 | 40.58 |
+
+Three interleaved baseline/candidate pairs. The table uses the same-session A/A floor for step 7. The interleaved comparator also prints the larger of the two groups’ spreads as a separate statistic.
+
+| Dataset | Row | Baseline MB/s | Candidate MB/s | Change % | A/A floor % | Outside A/A floor |
+|---|---|---:|---:|---:|---:|---|
+| random | fastfloat | 1618.8 | 1446.8 | -10.63 | 19.36 | No |
+| random | ffc | 1414.5 | 1405.5 | -0.63 | 2.20 | No |
+| canada | fastfloat | 1238.2 | 1259.1 | +1.69 | 9.18 | No |
+| canada | ffc | 1017.1 | 1218.0 | +19.75 | 7.13 | Yes |
+| mesh | fastfloat | 808.7 | 1037.1 | +28.23 | 39.96 | No |
+| mesh | ffc | 1155.8 | 1210.4 | +4.72 | 40.58 | No |
+
+[Raw runs and comparisons](EXP-CX-01/bench-results/)
+
+**Improvement (step 7)**: No. The random ffc row changed by -0.63% against a 2.20% A/A floor. Step 7 failed: the target missed the 2% minimum gain and did not improve by more than the same-session A/A floor. No other row exceeded its A/A floor by more than 1 percentage point in the regression direction.
+
+### Second verification
+
+Profile unavailable. The unprivileged cycles probe was refused with `perf_event_paranoid=4`. Sampling needs permitted PMU access on the saved binaries. Step 7 failed, so a sampling capture was outside the optimization procedure. [Command and output](EXP-CX-01/perf-refusal.txt)
+
+```text
+Pipeline slots                      Baseline       Candidate
+├── Frontend_Bound                  unavailable    unavailable
+├── Bad_Speculation                 unavailable    unavailable
+├── Backend_Bound                   unavailable    unavailable
+└── Retiring                        unavailable    unavailable
+```
+
+No child categories, captures or run IDs were measured. TMA requires permitted, matched parser-scoped topdown-profiler captures of both timed binaries.
+
+**Confirmed (step 9)**: Not attempted. The step 7 prerequisite failed.
+
+### cpu-perf consultation
+
+The first attempt called `library_status` and consulted `ask` before the proposals and on the agreed design. The resumed session checked the library again and submitted the measured rows and code comparison. [Calls, revision, findings and limits](EXP-CX-01/cpu-perf.md)
+
+### Decision
+
+REJECT. Reversed the agreed patch and regenerated the baseline amalgam. `git -C ffc diff` was empty afterward. [Agreed patch](EXP-CX-01/change.diff) · [Restore record](EXP-CX-01/resume-restore.log)
+
+Codex's tool policy refused to delete the benchmark build tree and `ffc/out`, and Codex did not try another way; the operator removed both after the run. [Cleanup refusal](EXP-CX-01/cleanup-refusal.txt)
+
+Operator notes (added after the run, by the session that started Codex): the ballots were tallied when the rule read "median rank, ties by rank sum"; under the rule as it now stands in AGENTS.md (rank sum, lowest wins) proposal 1 wins the same way, with sum 2. The machine was unusually noisy during the timed runs because other benchmark jobs were running on other cores, which is why the A/A floors of canada and mesh are so wide; the +19.75% on the canada ffc row is not a result, since it is not the targeted row and the laptop cannot support it. The Codex session files show one coordinator thread and three sub-agent threads.
+
+### Lessons
+
+- The comparator labels interleaved spread as a noise floor. Step 7 uses the separately measured A/A floor.
+- A different `.text` section establishes that the compiler output changed. Identifying the predicted reduction in materialization stores requires hot-path evidence.
+- The first attempt kept its population records when the scratch index blocked the build. That allowed the resumed run to use the original agreement.
+
+---
+
 ## EXP-063 — 2026-07-03 — [fast_float] Clinger gate reorder: mantissa bound before rounds_to_nearest probe — ACCEPTED
 
 > **Note (2026-12-03):** accepted before the loop in AGENTS.md; no profile step was run and

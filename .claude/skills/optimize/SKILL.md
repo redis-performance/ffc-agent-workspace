@@ -17,6 +17,9 @@ You are the coordinator. You never write a proposal and you never vote.
   `EXP-000`. `export EXP=<name>` and `mkdir -p experiments/$EXP/population`.
 - Use the `cpu-perf` MCP server as `AGENTS.md` requires (`library_status`, then `ask` with the
   real question) and note the calls for the record. If it is unavailable, record the failure.
+- In an unattended run (`codex exec`) the MCP tools that only read are available; the ones that
+  collect or push (`collect_topdown`, `import_topdown_run`) are refused. Use the command-line
+  clients for those (`docs/MCP-SETUP.md`).
 - Record the machine: CPU model, architecture, compiler version, the pinned core, `uptime`,
   the frequency governor, and `cat /proc/sys/kernel/perf_event_paranoid`.
 
@@ -104,8 +107,20 @@ for b in baseline candidate; do objcopy -O binary --only-section=.text $B/benchm
 cmp $B/baseline.text $B/candidate.text && echo "identical code"
 ```
 
-Apply step 7 of the loop to the comparison. Not an improvement: `git -C ffc checkout -- .` (or
-`fast_float`), log REJECT.
+Before building the candidate, keep the change: `git -C ffc diff > experiments/$EXP/change.diff`.
+
+Apply step 7 of the loop to the comparison, using the A/A floor from step 1 for each row. The
+`floor %` column that `bench-compare.py` prints in this mode is the spread of the interleaved
+runs themselves, a second view of the noise, not the floor step 7 names. Not an improvement: revert and log REJECT. Revert
+with `git -C ffc checkout -- .` (or `fast_float`). Where the tool's sandbox keeps `.git`
+read-only (Codex, by default), that command is refused; use
+`git -C ffc apply -R ../experiments/$EXP/change.diff && make -C ffc ffc.h` instead, and check
+that `git -C ffc diff` is empty.
+
+If something outside the experiment stops the round before timing (a build that cannot run, a
+tool the sandbox refuses), the round has no verdict. Log it as "blocked" with the failure, keep
+the population records, and resume from this step once the cause is fixed; the proposals and
+the vote stand.
 
 ## 6. Second verification
 
@@ -122,4 +137,5 @@ command and its output in the experiment folder and the verdict is PARK at most.
   `experiments/TEMPLATE.md`, with the verdict.
 - Leave the target submodule clean after REJECT or PARK. After ACCEPT, commit in the submodule
   and do not move the workspace pin.
-- Remove build trees you no longer need (`simple_fastfloat_benchmark/build`, `ffc/out`).
+- Remove build trees you no longer need (`simple_fastfloat_benchmark/build`, `ffc/out`). If the
+  tool refuses to delete, say so and leave it to the person running you.

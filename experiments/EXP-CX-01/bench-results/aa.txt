@@ -1,0 +1,8 @@
+A/A noise floor, 3 runs of one binary: (max - min) / median
+dataset        parser     runs MB/s                                   median  floor %
+random [0,1]   fastfloat  1755 1631 1971                              1754.9     19.4
+random [0,1]   ffc        1439 1408 1425                              1425.1      2.2
+canada.txt     fastfloat  1421 1292 1401                              1400.5      9.2
+canada.txt     ffc        1365 1273 1286                              1285.5      7.1
+mesh.txt       fastfloat  724 1006 1126                               1006.3     40.0
+mesh.txt       ffc        774 1247 1166                               1166.5     40.6
